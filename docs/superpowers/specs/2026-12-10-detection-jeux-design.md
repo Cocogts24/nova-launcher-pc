@@ -32,8 +32,10 @@ Ubisoft, GOG et EA.
 | GOG | Registre `HKLM\…\GOG.com\Games\<id>` (gameName, path, exe, dependsOn vide) | `GalaxyClient.exe /command=runGame /gameId=<id> /path="…"`, sinon l'exe |
 | EA | Registre `Uninstall`, éditeur « Electronic Arts » (sauf l'EA app) ; `__Installer\installerdata.xml` pour le contentID | `origin2://game/launch?offerIds=<id>` si trouvé, sinon l'exe |
 
-Le registre est lu avec `reg.exe query … /s /f <filtre>` (15 à 50 ms par
-requête), jamais par un parcours complet (1,7 s).
+Le registre est lu une fois par scan, par un seul processus PowerShell qui
+sort du JSON en UTF-8 (`Get-ItemProperty` sur les ruches Uninstall, Ubisoft,
+GOG et les paquets AppModel). `reg.exe` a été écarté : il écrit dans la page
+de code OEM et casse les accents des chemins (« Jérôme » devient `J\x82r\x93me`).
 
 ## Fusion avec les raccourcis du Bureau
 
