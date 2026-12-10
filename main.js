@@ -3,6 +3,8 @@ const { app, BrowserWindow, ipcMain, shell, dialog, globalShortcut, nativeImage,
 const stores = require('./stores');
 const { lnkUrl } = require('./stores/lnk');
 const { launchDetached } = require('./stores/spawn');
+const playtime = require('./stores/playtime');
+const { execFile } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 
@@ -11,6 +13,7 @@ let win;
 // Commandes { file, args } des jeux lancés par leur client, construites par scan() : le processus principal ne lance
 // que celles-ci, jamais une commande envoyée par l'interface
 let launchSpecs = new Map();
+let lastEntries = []; // entrées du dernier scan (temps de jeu, rapport)
 
 // ---------- Données persistantes (favoris, catégories perso, lancements...) ----------
 const dataFile = () => path.join(app.getPath('userData'), 'launcher-data.json');
@@ -175,6 +178,7 @@ async function scan() {
     entries.push({ ...base, path: g.launch, launchSpec: null, url: isUrl ? g.launch : '', ext: isUrl ? '.url' : path.extname(g.launch).toLowerCase() });
   });
   launchSpecs = new Map(entries.filter((e) => e.launchSpec).map((e) => [e.id, e.launchSpec]));
+  lastEntries = entries;
   if (process.env.LAUNCHER_SNAPSHOT) fs.appendFileSync(process.env.LAUNCHER_SNAPSHOT + '.log', `scan: ${entries.length} entrées en ${Date.now() - t0} ms, ${entries.filter(e => e.icon).length} icônes\n` + (process.env.LAUNCHER_LOGCATS ? entries.map(e => `  ${e.autoCategory.padEnd(14)} ${e.name}`).sort().join('\n') + '\n' : ''));
   // Jours d'ouverture du launcher (pour la série de jours)
   const st = data.stats ||= { days: {}, launches: {} };
@@ -223,7 +227,7 @@ app.whenReady().then(() => {
     else { win.show(); win.restore(); win.focus(); }
   });
 });
-app.on('will-quit', () => globalShortcut.unregisterAll());
+app.on('will-quit', () => { stopPlaytime(); globalShortcut.unregisterAll(); });
 app.on('window-all-closed', () => app.quit());
 
 // ---------- IPC ----------
@@ -250,9 +254,36 @@ ipcMain.handle('launch', async (_e, file, id) => {
   st.launches ||= {};
   st.launches[today()] = (st.launches[today()] || 0) + 1;
   saveData(data);
+  startPlaytime(id || String(file.file || file).toLowerCase());
   if (data.settings?.minimizeOnLaunch !== false) setTimeout(() => win?.minimize(), 650);
   return { ok: true, meta: m, stats: st };
 });
+
+// ---------- Temps de jeu ----------
+// Après un lancement, le jeu est surveillé toutes les 20 s (registre Steam ou liste des processus) ; les secondes
+// sont écrites toutes les 2 min et à la fin de la partie. Un seul jeu suivi à la fois.
+const execOut = (cmd, args) => new Promise((ok, ko) => execFile(cmd, args, { windowsHide: true, timeout: 10000, maxBuffer: 4 * 1024 * 1024 }, (err, out) => (err ? ko(err) : ok(String(out)))));
+const PLAY_DEPS = { exists: (p) => { try { return !!p && fs.existsSync(p); } catch { return false; } }, readdir: (d) => fs.readdirSync(d) };
+let play = null; // { ctrl, timer }
+function stopPlaytime() {
+  if (!play) return;
+  clearInterval(play.timer);
+  play.ctrl.stop();
+  play = null;
+}
+function startPlaytime(id) {
+  stopPlaytime();
+  const entry = lastEntries.find((e) => e.id === id);
+  const watch = entry && playtime.watchFor(entry, PLAY_DEPS);
+  if (!watch) return;
+  const ctrl = playtime.createSessionController({ id, watch, exec: execOut, loadData, saveData, today, send: (m) => win?.webContents.send('play', m) });
+  const me = play = { ctrl, timer: null };
+  me.timer = setInterval(async () => {
+    try { await ctrl.tickOnce(); }
+    catch (x) { if (process.env.LAUNCHER_SNAPSHOT) fs.appendFileSync(process.env.LAUNCHER_SNAPSHOT + '.log', `play ${x}\n`); }
+    if (!ctrl.active) { clearInterval(me.timer); if (play === me) play = null; }
+  }, 20000);
+}
 
 // ---------- Démarrage avec Windows ----------
 const loginOpts = () => ({ path: process.execPath, args: app.isPackaged ? [] : [app.getAppPath()] }); // installé : Nova.exe seul

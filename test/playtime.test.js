@@ -1,7 +1,7 @@
 // Temps de jeu : surveillance d'une partie lancée depuis Nova (module pur, commandes et horloge injectées)
 const { test } = require('node:test');
 const assert = require('node:assert');
-const { parseTasklist, candidateExes, watchFor, isRunning, createWatcher, applySession, CLIENT_EXES } = require('../stores/playtime');
+const { parseTasklist, candidateExes, watchFor, isRunning, createWatcher, applySession, createSessionController, CLIENT_EXES } = require('../stores/playtime');
 
 const TASKLIST = '"System Idle Process","0","Services","0","8 Ko"\r\n"Dofus.exe","1234","Console","1","200 Ko"\r\n"Battle.net.exe","99","Console","1","50 Ko"\r\n';
 
@@ -111,4 +111,53 @@ test('applySession écrit total, dernière session et jour, sans double compte',
   // Données vides : tout est créé
   const d2 = applySession({}, { id: 'y', day: '2026-12-12', startedAt: 5, seconds: 30, base: { item: 0, day: 0 } });
   assert.equal(d2.items.y.playtime, 30); assert.equal(d2.stats.playtime['2026-12-12'], 30);
+});
+
+// Contrôleur de session (ce que main.js branche sur setInterval) : données, événements et arrêt
+function fakeController(seen, opts = {}) {
+  let t = 1000, i = 0;
+  const store = { items: { x: { playtime: 100 } }, stats: { playtime: { '2026-12-11': 50 } } };
+  const sent = [];
+  const exec = async () => { const s = seen[i++]; if (s === 'err') throw new Error('tasklist'); return s ? '"Dofus.exe","1","Console","1","1 Ko"\r\n' : '"System","4","Services","0","1 Ko"\r\n'; };
+  const c = createSessionController({
+    id: 'x', watch: { kind: 'exes', exes: ['dofus.exe'] }, exec, now: () => t, today: () => '2026-12-11',
+    loadData: () => JSON.parse(JSON.stringify(store)), saveData: (d) => Object.assign(store, d), send: (m) => sent.push(m), intervalMs: 20000, ...opts,
+  });
+  return { c, store, sent, tick: async () => { const r = await c.tickOnce(); t += 20000; return r; } };
+}
+
+test('createSessionController : ticks envoyés, sauvegarde à 2 min, fin écrite et annoncée', async () => {
+  const { c, store, sent, tick } = fakeController([...Array(7).fill(true), false, false]);
+  for (let k = 0; k < 9; k++) await tick();
+  assert.equal(c.active, false);
+  assert.equal(store.items.x.playtime, 100 + 140);            // 7 présences : (120 s) + 20
+  assert.equal(store.stats.playtime['2026-12-11'], 50 + 140);
+  assert.deepEqual(store.items.x.lastSession, { at: 1000, seconds: 140 });
+  assert.equal(sent.filter((m) => m.type === 'tick').length, 7);
+  assert.deepEqual(sent[0], { type: 'tick', id: 'x', seconds: 20 });
+  const end = sent[sent.length - 1];
+  assert.equal(end.type, 'end'); assert.equal(end.seconds, 140); assert.equal(end.meta.playtime, 240); assert.equal(end.stats.playtime['2026-12-11'], 190);
+});
+
+test('createSessionController : la sauvegarde intermédiaire écrit sans double compte', async () => {
+  const { store, tick } = fakeController(Array(6).fill(true));
+  for (let k = 0; k < 5; k++) await tick();
+  assert.equal(store.items.x.playtime, 100);                   // rien avant le 6e tick
+  await tick();
+  assert.equal(store.items.x.playtime, 100 + 120);
+});
+
+test('createSessionController : stop écrit la partie en cours, rien si le jeu n\'a jamais été vu', async () => {
+  const a = fakeController([true, true]);
+  await a.tick(); await a.tick(); a.c.stop();
+  assert.equal(a.store.items.x.playtime, 140); assert.equal(a.c.active, false);
+  const b = fakeController([false]);
+  await b.tick(); b.c.stop();
+  assert.equal(b.store.items.x.playtime, 100);
+});
+
+test('createSessionController : abandon sans jeu, sans écriture ni événement', async () => {
+  const { c, store, sent, tick } = fakeController([false, false], { waitMs: 10000 });
+  await tick(); await tick();
+  assert.equal(c.active, false); assert.equal(store.items.x.playtime, 100); assert.deepEqual(sent, []);
 });

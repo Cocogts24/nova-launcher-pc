@@ -66,21 +66,21 @@ function createWatcher({ watch, exec, now = Date.now, intervalMs = 20000, waitMs
   return {
     get state() { return state; },
     async tick() {
-      if (state === 'ended' || state === 'abandoned') return { state, seconds, save: false };
+      if (state === 'ended' || state === 'abandoned') return { state, seconds, save: false, seen: false };
       const t = now();
       const r = await isRunning(watch, exec);
-      if (r === null) return { state: 'unknown', seconds, save: false };
+      if (r === null) return { state: 'unknown', seconds, save: false, seen: false };
       if (r) {
         if (firstSeen === null) firstSeen = t;
         lastSeen = t; misses = 0; runTicks++; state = 'running'; seconds = played();
-        return { state, seconds, save: runTicks % saveEvery === 0 };
+        return { state, seconds, save: runTicks % saveEvery === 0, seen: true };
       }
       if (state === 'running') {
         if (++misses >= missLimit) state = 'ended';
-        return { state, seconds, save: false };
+        return { state, seconds, save: false, seen: false };
       }
       if (t - createdAt > waitMs) state = 'abandoned';
-      return { state, seconds: 0, save: false };
+      return { state, seconds: 0, save: false, seen: false };
     },
     stop() { return { seconds, ran: firstSeen !== null }; },
   };
@@ -96,4 +96,44 @@ function applySession(data, { id, day, startedAt, seconds, base }) {
   return data;
 }
 
-module.exports = { CLIENT_EXES, parseTasklist, candidateExes, watchFor, isRunning, createWatcher, applySession };
+// Contrôleur d'une session : relie le watcher aux données et à l'interface. main.js appelle tickOnce()
+// toutes les 20 s et stop() à la fermeture ou au lancement suivant.
+//   loadData/saveData : fichier de données ; send(m) : événement 'play' vers l'interface
+//   { type: 'tick', id, seconds } pendant la partie, { type: 'end', id, seconds, meta, stats } à la fin.
+function createSessionController({ id, watch, exec, loadData, saveData, send, today, now = Date.now, intervalMs = 20000, waitMs, missLimit, saveEvery }) {
+  const day = today();
+  const data0 = loadData();
+  const base = { item: data0.items?.[id]?.playtime || 0, day: data0.stats?.playtime?.[day] || 0 };
+  const startedAt = now();
+  const w = createWatcher({ watch, exec, now, intervalMs, waitMs, missLimit, saveEvery });
+  let active = true, saved = 0, busy = false;
+  const write = (seconds) => { const d = applySession(loadData(), { id, day, startedAt, seconds, base }); saveData(d); saved = seconds; return d; };
+  return {
+    get active() { return active; },
+    async tickOnce() {
+      if (!active || busy) return null;
+      busy = true;
+      try {
+        const r = await w.tick();
+        if (!active) return r;
+        if (r.state === 'running') {
+          if (r.save) write(r.seconds);
+          if (r.seen) send({ type: 'tick', id, seconds: r.seconds }); // une absence isolée ne change rien à l'affichage
+        } else if (r.state === 'ended') {
+          active = false;
+          const d = write(r.seconds);
+          send({ type: 'end', id, seconds: r.seconds, meta: d.items[id], stats: d.stats });
+        } else if (r.state === 'abandoned') active = false;
+        return r;
+      } finally { busy = false; }
+    },
+    stop() {
+      if (!active) return;
+      active = false;
+      const { seconds, ran } = w.stop();
+      if (ran && seconds > saved) write(seconds);
+    },
+  };
+}
+
+module.exports = { CLIENT_EXES, parseTasklist, candidateExes, watchFor, isRunning, createWatcher, applySession, createSessionController };
