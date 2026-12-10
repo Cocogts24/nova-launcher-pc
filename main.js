@@ -4,6 +4,9 @@ const stores = require('./stores');
 const { lnkUrl } = require('./stores/lnk');
 const { launchDetached } = require('./stores/spawn');
 const playtime = require('./stores/playtime');
+const report = require('./stores/report');
+const { readRegistry } = require('./stores/registry');
+const os = require('os');
 const { execFile } = require('child_process');
 const path = require('path');
 const fs = require('fs');
@@ -14,6 +17,7 @@ let win;
 // que celles-ci, jamais une commande envoyée par l'interface
 let launchSpecs = new Map();
 let lastEntries = []; // entrées du dernier scan (temps de jeu, rapport)
+let lastScan = { others: [], steam: [], epic: [], errors: [] }; // pour le rapport de détection
 
 // ---------- Données persistantes (favoris, catégories perso, lancements...) ----------
 const dataFile = () => path.join(app.getPath('userData'), 'launcher-data.json');
@@ -148,13 +152,15 @@ async function scan() {
   // On n'affiche pas le raccourci du launcher lui-même
   const self = process.execPath.toLowerCase();
   // Les raccourcis et les jeux des autres boutiques (registre, fichiers des launchers) se lisent en parallèle
+  const scanErrors = [];
   const [built, others] = await Promise.all([
     Promise.all([...files.values()].map(([f, s]) => buildEntry(f, s))),
-    stores.otherStoreGames({ readLnk: (p) => shell.readShortcutLink(p) }),
+    stores.otherStoreGames({ readLnk: (p) => shell.readShortcutLink(p), errors: scanErrors }),
   ]);
   const entries = built.filter((e) => (e.target || '').toLowerCase() !== self);
   // Boutiques : on relie chaque raccourci à sa boutique et on ajoute les jeux installés absents du Bureau
   const steam = stores.steamGames(), epic = stores.epicGames();
+  lastScan = { others, steam, epic, errors: scanErrors };
   for (const e of entries) {
     e.store = stores.pickStore(e, steam, epic, others);
     if (!e.store && /dofus|wakfu|waven/i.test(e.name)) e.store = { kind: 'ankama' };
@@ -315,6 +321,19 @@ ipcMain.handle('progress:save', (_e, progress) => {
 });
 
 ipcMain.handle('reveal', (_e, file) => shell.showItemInFolder(file));
+
+// ---------- Signaler un jeu manquant : rapport de détection anonyme ----------
+ipcMain.handle('report:build', async () => {
+  let reg = null;
+  try { reg = await readRegistry(); } catch {}
+  const presence = report.launcherPresence({ reg, deps: PLAY_DEPS, appData: process.env.APPDATA || '', programData: process.env.ProgramData || 'C:\\ProgramData', steamInstalled: stores.steamInstalled() });
+  const data = loadData();
+  return report.buildReport({
+    version: app.getVersion(), osRelease: os.release(), lang: data.settings?.lang === 'en' ? 'en' : 'fr', date: today(), presence,
+    others: [...lastScan.steam, ...lastScan.epic, ...lastScan.others], entries: lastEntries, errors: lastScan.errors,
+  });
+});
+ipcMain.handle('open:site', () => shell.openExternal('https://cocogts.itch.io/nova-launcher'));
 
 // ---------- Images des jeux ----------
 const artDir = () => path.join(app.getPath('userData'), 'art');

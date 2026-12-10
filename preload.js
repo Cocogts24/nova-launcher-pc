@@ -23,6 +23,8 @@ contextBridge.exposeInMainWorld('api', {
   setAutostart: (on) => ipcRenderer.invoke('autostart:set', on),
   saveProgress: (p) => ipcRenderer.invoke('progress:save', p),
   onPlay: (cb) => ipcRenderer.on('play', (_e, m) => cb(m)),
+  buildReport: () => ipcRenderer.invoke('report:build'),
+  openSite: () => ipcRenderer.invoke('open:site'),
   pathForFile: (f) => webUtils.getPathForFile(f),
   win: {
     min: () => ipcRenderer.send('win:min'),

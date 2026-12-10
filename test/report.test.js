@@ -43,3 +43,21 @@ test('otherStoreGames remplit opts.errors quand la lecture du registre casse', a
   assert.ok(Array.isArray(games));
   assert.deepEqual(errors, ['registre : PowerShell absent']);
 });
+
+test('buildReport masque le prénom des raccourcis de profil de navigateur', () => {
+  const presence = {};
+  const txt = buildReport({
+    version: '1', osRelease: '1', lang: 'fr', date: 'd', presence, others: [],
+    entries: [
+      { name: 'Camille - Chrome', autoCategory: 'Internet', source: 'bureau' },
+      { name: 'Camille Dupont - Microsoft Edge', autoCategory: 'Internet', source: 'bureau' },
+      { name: 'Google Chrome', autoCategory: 'Internet', source: 'bureau' },
+      { name: 'Clash Royale', autoCategory: 'Jeux', source: 'bureau' },
+    ],
+    errors: [],
+  });
+  assert.ok(txt.includes('- Internet : … - Chrome'), txt);
+  assert.ok(txt.includes('- Internet : … - Microsoft Edge'), txt);
+  assert.ok(!txt.includes('Camille'), txt);
+  assert.ok(txt.includes('- Internet : Google Chrome') && txt.includes('- Jeux : Clash Royale'));
+});

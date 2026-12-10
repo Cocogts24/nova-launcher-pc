@@ -338,6 +338,15 @@ $('#opt-min').onchange = (ev) => setSetting({ minimizeOnLaunch: ev.target.checke
 $('#opt-sound').onchange = (ev) => setSetting({ sound: ev.target.checked });
 $('#opt-fx').onchange = (ev) => setSetting({ fx: ev.target.checked });
 $('#opt-hidden').onchange = async (ev) => { await setSetting({ showHidden: ev.target.checked }); render(); };
+$('#btn-report').onclick = async () => {
+  $('#settings').classList.add('hidden');
+  const ta = $('#report-text'); ta.value = t('Jeu manquant ou mal reconnu : ') + '\n\n' + await api.buildReport();
+  $('#report').classList.remove('hidden'); ta.focus(); ta.setSelectionRange(ta.value.indexOf('\n'), ta.value.indexOf('\n')); ta.scrollTop = 0;
+};
+$('#report-copy').onclick = async () => { try { await navigator.clipboard.writeText($('#report-text').value); toast(null, t('Rapport copié'), false, 'check-circle'); } catch { $('#report-text').select(); } };
+$('#report-itch').onclick = () => api.openSite();
+$('#report-close').onclick = () => $('#report').classList.add('hidden');
+$('#report').onclick = (ev) => { if (ev.target.id === 'report') $('#report').classList.add('hidden'); };
 $('#rescan').onclick = async () => { $('#settings').classList.add('hidden'); await reload(); toast(null, t('{n} jeux trouvés', { n: games().length }), false, 'check-circle'); };
 // Changer de langue : on enregistre, puis la page se recharge directement dans Nova (sans écran titre)
 $('#opt-lang').onchange = async (ev) => { await api.setSettings({ lang: ev.target.value }); localStorage.setItem('nova-lang', ev.target.value); flagSet('nova-reenter', 'settings'); location.reload(); };
@@ -367,7 +376,7 @@ addEventListener('keydown', (ev) => {
   if (!document.body.classList.contains('entered')) return; // écran titre ou scène d'entrée en cours
   const inField = ev.target.matches?.('input');
   if ((ev.ctrlKey && ev.key.toLowerCase() === 'k')) { ev.preventDefault(); $('#q').focus(); $('#q').select(); return; }
-  if (ev.key === 'Escape') { closeCtx(); $('#roulette').classList.add('hidden'); $('#install').classList.add('hidden'); if (state.q) { state.q = ''; $('#q').value = ''; render(); } $('#q').blur(); return; }
+  if (ev.key === 'Escape') { closeCtx(); $('#roulette').classList.add('hidden'); $('#install').classList.add('hidden'); $('#report').classList.add('hidden'); if (state.q) { state.q = ''; $('#q').value = ''; render(); } $('#q').blur(); return; }
   if (inField) {
     if (ev.target.id === 'q' && (ev.key === 'Enter' || ev.key === 'ArrowDown')) { ev.preventDefault(); const f = $('.card'); if (f) { if (ev.key === 'Enter') f.click(); else f.focus(); } }
     return;

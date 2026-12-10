@@ -7,6 +7,10 @@ function anonymize(text) {
   return String(text || '').replace(/([a-z]:[\\/]users[\\/])[^\\/\r\n]+/gi, '$1…');
 }
 
+// « Camille - Chrome » : un raccourci de profil de navigateur porte le prénom de la personne
+const PROFILE_LNK = /^.+ - (Google Chrome|Chrome|Microsoft Edge|Edge|Brave|Firefox|Opera|Vivaldi)$/i;
+const scrubName = (n) => (PROFILE_LNK.test(n) ? n.replace(/^.+ - /, '… - ') : n);
+
 const GPG = path.join('Microsoft', 'Windows', 'Start Menu', 'Programs', 'Google Play Games');
 
 // Quels launchers sont installés, d'après les dossiers et le registre que les lecteurs utilisent
@@ -37,7 +41,7 @@ function buildReport({ version, osRelease, lang, date, presence = {}, others = [
   lines.push(`- Microsoft Store : ${presence.appx || 0} paquets`, '');
   const games = others.map((g) => `- ${g.kind} : ${g.name}`).sort((a, b) => a.localeCompare(b, 'fr'));
   lines.push('Jeux trouvés par boutique :', ...(games.length ? games : ['(aucun)']), '');
-  const sc = entries.filter((e) => e.source !== 'boutique').map((e) => `- ${e.autoCategory} : ${e.name}`).sort((a, b) => a.localeCompare(b, 'fr'));
+  const sc = entries.filter((e) => e.source !== 'boutique').map((e) => `- ${e.autoCategory} : ${scrubName(e.name)}`).sort((a, b) => a.localeCompare(b, 'fr'));
   lines.push('Raccourcis du Bureau :', ...(sc.length ? sc : ['(aucun)']), '');
   lines.push('Erreurs de lecture :', ...(errors.length ? errors.map((e) => `- ${e}`) : ['(aucune)']));
   return anonymize(lines.join('\n'));

@@ -792,3 +792,8 @@ input[type=range] { width: 100%; margin-top: 10px; accent-color: var(--accent); 
 .season-banner .btn { display: inline-flex; align-items: center; gap: 8px; }
 .season-banner .btn .ph { width: 17px; height: 17px; }
 .btn[data-ico] .ph { width: 17px; height: 17px; }
+
+/* ---- Signaler un jeu manquant ---- */
+.report-panel { width: min(720px, 92vw); }
+.report-panel textarea { display: block; width: 100%; height: 320px; resize: vertical; margin-top: 4px; font: 12px/1.45 ui-monospace, Consolas, monospace; color: var(--text); background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.12); border-radius: 10px; padding: 12px; outline: none; }
+.report-panel textarea:focus { border-color: var(--accent); }
