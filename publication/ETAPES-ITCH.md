@@ -33,6 +33,6 @@ Après publication, le lien sera du type https://TON-PSEUDO.itch.io/nova-launche
 ## Mise à jour 1.1.0 (10 décembre 2026)
 
 - Fichier en ligne : Nova-Setup-1.1.0.exe (détection des jeux installés sans raccourci : Battle.net, Riot, Ankama, Google Play Jeux, Microsoft Store, Ubisoft, GOG, EA).
-- L'ancien Nova-Setup-1.0.0.exe est **masqué** sur la page (case « Hide this file »), pas supprimé : il peut être supprimé depuis l'éditeur (bouton « Delete file », suppression définitive).
+- L'ancien Nova-Setup-1.0.0.exe a été **supprimé** de la page (bouton « Delete file », suppression définitive, confirmée par une case à cocher dans la boîte de dialogue itch.io). Seul Nova-Setup-1.1.0.exe reste en ligne.
 - Description de la page : section « Nouveau dans la version 1.1 » (FR et EN) et paragraphe « Vie privée » mis à jour, textes dans `page-itch.md`.
 - Marche à suivre qui a fonctionné : envoyer le nouveau fichier avec « Upload files » (il s'ajoute sous l'ancien), cocher Windows dessus, masquer ou supprimer l'ancien, Save, puis vérifier la page publique en navigation privée.
