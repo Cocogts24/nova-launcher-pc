@@ -28,14 +28,15 @@ async function otherStoreGames(opts = {}) {
     programData: opts.programData || process.env.ProgramData || 'C:\\ProgramData',
     readLnk: opts.readLnk || (() => ({})),
   };
+  const errors = Array.isArray(opts.errors) ? opts.errors : null; // pour le rapport de détection
   let reg = EMPTY_REGISTRY;
-  try { reg = await (opts.readRegistry || readRegistry)(); } catch {}
+  try { reg = await (opts.readRegistry || readRegistry)(); } catch (x) { if (errors) errors.push(`registre : ${x.message || x}`); }
   const readers = [
-    () => battlenetGames(reg, deps), () => ubisoftGames(reg, deps), () => gogGames(reg, deps), () => eaGames(reg, deps),
-    () => riotGames(deps), () => ankamaGames(deps), () => googleplayGames(deps), () => msstoreGames(reg, deps),
+    ['battlenet', () => battlenetGames(reg, deps)], ['ubisoft', () => ubisoftGames(reg, deps)], ['gog', () => gogGames(reg, deps)], ['ea', () => eaGames(reg, deps)],
+    ['riot', () => riotGames(deps)], ['ankama', () => ankamaGames(deps)], ['googleplay', () => googleplayGames(deps)], ['msstore', () => msstoreGames(reg, deps)],
   ];
   const out = [];
-  for (const read of readers) { try { out.push(...read()); } catch {} } // un lecteur qui casse ne cache pas les autres
+  for (const [name, read] of readers) { try { out.push(...read()); } catch (x) { if (errors) errors.push(`${name} : ${x.message || x}`); } } // un lecteur qui casse ne cache pas les autres
   return out;
 }
 
