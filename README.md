@@ -27,8 +27,8 @@ la couverture dans `publication/cover-630x500.png` et les captures dans `publica
 
 ## Organisation
 - `main.js`, `preload.js` : partie Electron (scan du Bureau, lancement, mises à jour, installation).
-- `stores/` : les boutiques. `steam-epic.js` (jeux Steam et Epic, mises à jour, images), `registry.js` (registre Windows via PowerShell), `lnk.js` (URL d'un raccourci protocole), puis un lecteur par boutique (`battlenet.js`, `riot.js`, `ankama.js`, `googleplay.js`, `msstore.js`, `ubisoft.js`, `gog.js`, `ea.js`) agrégés par `index.js`. Tests dans `test/` (`npm test`).
-- `src/` : l'interface (HTML, CSS, JS). `i18n.js` contient la traduction anglaise.
+- `stores/` : les boutiques. `steam-epic.js` (jeux Steam et Epic, mises à jour, images), `registry.js` (registre Windows via PowerShell), `lnk.js` (URL d'un raccourci protocole), puis un lecteur par boutique (`battlenet.js`, `riot.js`, `ankama.js`, `googleplay.js`, `msstore.js`, `ubisoft.js`, `gog.js`, `ea.js`) agrégés par `index.js`. `playtime.js` : temps de jeu (surveillance d'une partie lancée depuis Nova, registre Steam ou liste des processus). `report.js` : rapport anonyme pour « Signaler un jeu manquant ». Tests dans `test/` (`npm test`).
+- `src/` : l'interface (HTML, CSS, JS). `i18n.js` contient la traduction anglaise, `duration.js` le format des durées (« 1 h 05 »).
 - `tools/make-icon.js` et `tools/make-cover.js` : dessinent l'icône et la couverture (`npm run icon`).
 - `build/icon.png` : icône de l'application.
 
