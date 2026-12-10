@@ -18,6 +18,11 @@ Tous tes jeux. Un seul endroit.
 
 Steam, Epic Games, Ankama, Google Play Jeux, Battle.net… Nova retrouve tes jeux tout seul, affiche leurs vraies jaquettes et les lance d'un clic. Plus besoin d'ouvrir la bonne boutique pour mettre à jour un jeu : le bouton Jouer passe par elle, la mise à jour se fait d'abord, puis le jeu démarre.
 
+### Nouveau dans la version 1.1
+- 🔍 **Nova trouve aussi les jeux sans raccourci sur le Bureau** : Battle.net, Riot Games, Ankama, Google Play Jeux, Microsoft Store (Xbox), Ubisoft Connect, GOG Galaxy et l'EA app, en plus de Steam et Epic. Un jeu installé apparaît, même si tu n'as jamais créé son raccourci.
+- 🎯 Un raccourci et le jeu qu'il lance ne font plus qu'une seule entrée.
+- ⚡ Le rescan est plus rapide.
+
 ### Ce que Nova sait faire
 - 🎮 **Uniquement des jeux** : les clients et launchers (Steam, Epic…) sont mis de côté, ta liste ne montre que tes jeux.
 - 🖼️ **Belles images** : jaquettes et images officielles pour les jeux Steam et Epic, icônes haute définition pour les autres. Tu peux mettre ta propre image sur n'importe quel jeu.
@@ -32,14 +37,14 @@ Steam, Epic Games, Ankama, Google Play Jeux, Battle.net… Nova retrouve tes jeu
 - 🔎 Tape n'importe où pour chercher un jeu, flèches et Entrée pour lancer.
 
 ### Installation
-1. Télécharge **Nova-Setup-1.0.0.exe** et lance-le.
+1. Télécharge **Nova-Setup-1.1.0.exe** et lance-le.
 2. Windows peut afficher un avertissement « Windows a protégé votre ordinateur » (l'installeur n'est pas signé) : clique sur **Informations complémentaires**, puis **Exécuter quand même**.
 3. Choisis le dossier d'installation, c'est tout. Un raccourci Nova Launcher apparaît sur le Bureau.
 
 Nova fonctionne sur **Windows 10 et 11 (64 bits)**. Il ne modifie pas tes jeux : les mises à jour et installations restent faites par Steam, Epic, etc.
 
 ### Vie privée
-Nova ne collecte rien et n'envoie rien. Il lit seulement les raccourcis de ton Bureau et les dossiers de Steam et d'Epic pour retrouver tes jeux. Les images des jeux Steam sont téléchargées depuis Steam et gardées sur ton PC.
+Nova ne collecte rien et n'envoie rien. Pour retrouver tes jeux, il lit seulement les raccourcis de ton Bureau, les dossiers de Steam et d'Epic, la liste des programmes installés de Windows et les fichiers des launchers (Battle.net, Riot, Ankama, Google Play Jeux, Microsoft Store, Ubisoft, GOG, EA). Les images des jeux Steam sont téléchargées depuis Steam et gardées sur ton PC.
 
 ### Crédits
 - Icônes de jeu : Lorc, Delapouite et contributeurs, [game-icons.net](https://game-icons.net), licence CC BY 3.0.
@@ -54,6 +59,11 @@ Nova ne collecte rien et n'envoie rien. Il lit seulement les raccourcis de ton B
 **Nova Launcher gathers every game on your PC into one console-style interface.**
 
 Steam, Epic Games, Ankama, Google Play Games, Battle.net… Nova finds your games by itself, shows their real cover art and launches them in one click. No need to open the right store to update a game: the Play button goes through it, the update runs first, then the game starts.
+
+**New in 1.1**
+- Nova also finds games that have no Desktop shortcut: Battle.net, Riot Games, Ankama, Google Play Games, Microsoft Store (Xbox), Ubisoft Connect, GOG Galaxy and the EA app, on top of Steam and Epic.
+- A shortcut and the game it launches are now a single entry.
+- Rescans are faster.
 
 - Games only: clients and stores are set aside.
 - Official cover art for Steam and Epic games, HD icons for the rest, custom pictures allowed.
