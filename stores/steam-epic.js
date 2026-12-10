@@ -1,4 +1,4 @@
-// Nova — jeux des boutiques (Steam, Epic), état des mises à jour et images officielles
+// Nova — jeux Steam et Epic, état des mises à jour Steam et images officielles (voir index.js pour les autres boutiques)
 const fs = require('fs');
 const path = require('path');
 

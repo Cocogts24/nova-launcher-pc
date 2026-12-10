@@ -1,0 +1,39 @@
+// Agrégation des boutiques et fusion avec les raccourcis du Bureau
+const { test } = require('node:test');
+const assert = require('node:assert');
+const stores = require('../stores');
+
+const hearthstone = { kind: 'battlenet', id: 'hs_beta', name: 'Hearthstone', dir: 'c:\\users\\u\\desktop\\hearthstone', exe: null, iconPath: null, launch: 'x', match: ['hs_beta'] };
+const dofus3 = { kind: 'ankama', id: 'dofus/dofus3', name: 'Dofus 3', dir: 'C:\\LA\\Games\\dofus', exe: null, iconPath: null, launch: 'zaap://Krosmoz/game/dofus/dofus3/windows?launch', match: ['dofus/dofus3'] };
+const retro = { kind: 'ankama', id: 'retro/main', name: 'DOFUS RETRO', dir: null, exe: null, iconPath: null, launch: 'x', match: ['retro/main'] };
+const entry = (o) => ({ name: '', target: '', url: '', args: '', ...o });
+
+test('matchStore : un raccourci qui pointe dans le dossier du jeu', () => {
+  assert.equal(stores.matchStore(entry({ name: 'Jouer à HS', target: 'C:\\Users\\u\\Desktop\\Hearthstone\\Hearthstone.exe' }), hearthstone), true);
+  assert.equal(stores.matchStore(entry({ name: 'Autre', target: 'C:\\Users\\u\\Desktop\\HearthstoneDeckTracker\\HDT.exe' }), hearthstone), false);
+});
+
+test('matchStore : le lien ou les arguments portent l\'identifiant du jeu', () => {
+  assert.equal(stores.matchStore(entry({ name: 'Dofus 3.0', url: 'zaap://Krosmoz/game/dofus/dofus3/windows?launch&trigger=desktop_shortcut' }), dofus3), true);
+  assert.equal(stores.matchStore(entry({ name: 'Dofus 3.0', args: 'zaap://Krosmoz/game/DOFUS/DOFUS3/windows?launch' }), dofus3), true);
+});
+
+test('matchStore : même nom normalisé, sinon rien', () => {
+  assert.equal(stores.matchStore(entry({ name: 'Dofus Retro' }), retro), true);
+  assert.equal(stores.matchStore(entry({ name: 'Dofus 3.0' }), { ...dofus3, dir: null, match: [] }), false);
+});
+
+test('stores ré-exporte Steam et Epic', () => {
+  assert.equal(typeof stores.steamGames, 'function');
+  assert.equal(typeof stores.epicGames, 'function');
+  assert.equal(typeof stores.storeOf, 'function');
+  assert.equal(typeof stores.artFor, 'function');
+  assert.equal(typeof stores.otherStoreGames, 'function');
+  assert.ok(Array.isArray(stores.FREE_GAMES));
+});
+
+test('otherStoreGames rend une liste même quand un lecteur casse', async () => {
+  const games = await stores.otherStoreGames({ readLnk: () => { throw new Error('boum'); }, readRegistry: async () => { throw new Error('boum'); } });
+  assert.ok(Array.isArray(games));
+  for (const g of games) { assert.ok(g.kind && g.id && g.name, JSON.stringify(g)); assert.ok(Array.isArray(g.match)); }
+});

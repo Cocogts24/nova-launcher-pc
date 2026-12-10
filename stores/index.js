@@ -1,0 +1,55 @@
+// Nova — boutiques : Steam et Epic (steam-epic.js), plus Battle.net, Riot, Ankama, Google Play Games,
+// Microsoft Store, Ubisoft, GOG et EA, agrégés ici et fusionnés avec les raccourcis du Bureau.
+const fs = require('fs');
+const steamEpic = require('./steam-epic');
+const { readRegistry, EMPTY_REGISTRY } = require('./registry');
+const { norm } = require('./util');
+const { battlenetGames } = require('./battlenet');
+const { ubisoftGames } = require('./ubisoft');
+const { gogGames } = require('./gog');
+const { eaGames } = require('./ea');
+const { riotGames } = require('./riot');
+const { ankamaGames } = require('./ankama');
+const { googleplayGames } = require('./googleplay');
+const { msstoreGames } = require('./msstore');
+
+const FS_DEPS = {
+  exists: (p) => { try { return !!p && fs.existsSync(p); } catch { return false; } },
+  readFile: (p) => fs.readFileSync(p, 'utf8'),
+  readFileBuffer: (p) => fs.readFileSync(p),
+  readdir: (d) => fs.readdirSync(d),
+};
+
+// Tous les jeux des « autres » boutiques. opts.readLnk : shell.readShortcutLink d'Electron (icône des raccourcis Google Play).
+async function otherStoreGames(opts = {}) {
+  const deps = {
+    ...FS_DEPS,
+    appData: process.env.APPDATA || '',
+    programData: process.env.ProgramData || 'C:\\ProgramData',
+    readLnk: opts.readLnk || (() => ({})),
+  };
+  let reg = EMPTY_REGISTRY;
+  try { reg = await (opts.readRegistry || readRegistry)(); } catch {}
+  const readers = [
+    () => battlenetGames(reg, deps), () => ubisoftGames(reg, deps), () => gogGames(reg, deps), () => eaGames(reg, deps),
+    () => riotGames(deps), () => ankamaGames(deps), () => googleplayGames(deps), () => msstoreGames(reg, deps),
+  ];
+  const out = [];
+  for (const read of readers) { try { out.push(...read()); } catch {} } // un lecteur qui casse ne cache pas les autres
+  return out;
+}
+
+// Un raccourci du Bureau et un jeu de boutique sont le même jeu si le raccourci pointe dans son dossier,
+// si son lien ou ses arguments portent l'identifiant du jeu, ou si les noms normalisés sont égaux.
+function matchStore(entry, game) {
+  const target = String(entry.target || '').toLowerCase();
+  if (game.dir && target) {
+    const dir = String(game.dir).toLowerCase().replace(/[\\/]+$/, '') + '\\';
+    if (target.startsWith(dir)) return true;
+  }
+  const hay = `${entry.url || ''} ${entry.args || ''}`.toLowerCase();
+  if (hay.trim() && (game.match || []).some((m) => m && hay.includes(String(m).toLowerCase()))) return true;
+  return !!entry.name && norm(entry.name) === norm(game.name);
+}
+
+module.exports = { ...steamEpic, otherStoreGames, matchStore, norm };
