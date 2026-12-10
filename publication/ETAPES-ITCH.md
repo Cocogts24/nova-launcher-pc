@@ -29,3 +29,10 @@ Après publication, le lien sera du type https://TON-PSEUDO.itch.io/nova-launche
 - Pour une mise à jour : reconstruire l'installeur (`npm run dist`, depuis un chemin court), puis sur la page d'édition
   supprimer l'ancien fichier, « Upload files » avec le nouveau, cocher Windows, enregistrer.
 - Le projet vit maintenant dans `Documents\Nova Launcher\launcher` (chemin court : `npm run dist` y marche directement).
+
+## Mise à jour 1.1.0 (10 décembre 2026)
+
+- Fichier en ligne : Nova-Setup-1.1.0.exe (détection des jeux installés sans raccourci : Battle.net, Riot, Ankama, Google Play Jeux, Microsoft Store, Ubisoft, GOG, EA).
+- L'ancien Nova-Setup-1.0.0.exe est **masqué** sur la page (case « Hide this file »), pas supprimé : il peut être supprimé depuis l'éditeur (bouton « Delete file », suppression définitive).
+- Description de la page : section « Nouveau dans la version 1.1 » (FR et EN) et paragraphe « Vie privée » mis à jour, textes dans `page-itch.md`.
+- Marche à suivre qui a fonctionné : envoyer le nouveau fichier avec « Upload files » (il s'ajoute sous l'ancien), cocher Windows dessus, masquer ou supprimer l'ancien, Save, puis vérifier la page publique en navigation privée.
