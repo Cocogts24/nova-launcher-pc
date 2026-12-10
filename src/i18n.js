@@ -49,7 +49,7 @@ const I18N = { en: {
   'ton n°1 · {n} lancements': 'your #1 · {n} launches', 'lance un jeu pour élire ton n°1': 'play a game to crown your #1',
   'Signaler un jeu manquant': 'Report a missing game', 'Signaler un jeu manquant ou mal reconnu': 'Report a missing or misdetected game',
   'Ce rapport dit quels launchers et quels jeux Nova a trouvés sur ce PC, sans ton nom ni tes dossiers. Ajoute le nom du jeu qui manque, copie le tout et colle-le dans les commentaires de la page itch.io.': 'This report says which launchers and games Nova found on this PC, without your name or folders. Add the name of the missing game, copy it all and paste it in the comments of the itch.io page.',
-  'Ouvrir la page itch.io': 'Open the itch.io page', 'Copier le rapport': 'Copy the report', 'Rapport copié': 'Report copied', 'Jeu manquant ou mal reconnu : ': 'Missing or misdetected game: ',
+  'Ouvrir la page itch.io': 'Open the itch.io page', 'Copier le rapport': 'Copy the report', 'Rapport copié': 'Report copied', 'Préparation du rapport…': 'Preparing the report…', 'Jeu manquant ou mal reconnu : ': 'Missing or misdetected game: ',
   'de jeu cette semaine': 'played this week', '{d} de jeu': '{d} played', 'dernière partie : {d}': 'last session: {d}', 'En jeu': 'Playing',
   // ---- Roue ----
   'ARCADE NOVA': 'NOVA ARCADE', 'La roue du hasard': 'The wheel of fortune', 'Relancer': 'Spin again',

@@ -340,8 +340,9 @@ $('#opt-fx').onchange = (ev) => setSetting({ fx: ev.target.checked });
 $('#opt-hidden').onchange = async (ev) => { await setSetting({ showHidden: ev.target.checked }); render(); };
 $('#btn-report').onclick = async () => {
   $('#settings').classList.add('hidden');
-  const ta = $('#report-text'); ta.value = t('Jeu manquant ou mal reconnu : ') + '\n\n' + await api.buildReport();
-  $('#report').classList.remove('hidden'); ta.focus(); ta.setSelectionRange(ta.value.indexOf('\n'), ta.value.indexOf('\n')); ta.scrollTop = 0;
+  const ta = $('#report-text'); ta.value = t('Préparation du rapport…'); $('#report').classList.remove('hidden'); // la fenêtre d'abord : le registre peut prendre quelques secondes
+  ta.value = t('Jeu manquant ou mal reconnu : ') + '\n\n' + await api.buildReport();
+  ta.focus(); ta.setSelectionRange(ta.value.indexOf('\n'), ta.value.indexOf('\n')); ta.scrollTop = 0;
 };
 $('#report-copy').onclick = async () => { try { await navigator.clipboard.writeText($('#report-text').value); toast(null, t('Rapport copié'), false, 'check-circle'); } catch { $('#report-text').select(); } };
 $('#report-itch').onclick = () => api.openSite();
@@ -374,14 +375,14 @@ $('#q').addEventListener('input', (ev) => { state.q = ev.target.value; renderCat
 
 addEventListener('keydown', (ev) => {
   if (!document.body.classList.contains('entered')) return; // écran titre ou scène d'entrée en cours
-  const inField = ev.target.matches?.('input');
+  const inField = ev.target.matches?.('input, textarea');
   if ((ev.ctrlKey && ev.key.toLowerCase() === 'k')) { ev.preventDefault(); $('#q').focus(); $('#q').select(); return; }
   if (ev.key === 'Escape') { closeCtx(); $('#roulette').classList.add('hidden'); $('#install').classList.add('hidden'); $('#report').classList.add('hidden'); if (state.q) { state.q = ''; $('#q').value = ''; render(); } $('#q').blur(); return; }
   if (inField) {
     if (ev.target.id === 'q' && (ev.key === 'Enter' || ev.key === 'ArrowDown')) { ev.preventDefault(); const f = $('.card'); if (f) { if (ev.key === 'Enter') f.click(); else f.focus(); } }
     return;
   }
-  if (['#prompt', '#settings', '#tour', '#roulette', '#install'].some((m) => !$(m).classList.contains('hidden'))) return;
+  if (['#prompt', '#settings', '#tour', '#roulette', '#install', '#report'].some((m) => !$(m).classList.contains('hidden'))) return;
   if (ev.key.length === 1 && !ev.ctrlKey && !ev.altKey && /\S/.test(ev.key)) { $('#q').focus(); return; }
   // Navigation au clavier dans la grille
   const cur = document.activeElement;
@@ -459,11 +460,17 @@ const fx = (() => {
 })();
 
 // Partie en cours : le processus principal envoie les secondes jouées, puis la fin de la partie
-api.onPlay((m) => {
-  if (m.type === 'tick') { state.live = { id: m.id, seconds: m.seconds }; if (state.page === m.id) renderGamePage(); return; }
+// Pendant la partie, seul le statut de la fiche change : pas de reconstruction (l'animation d'entrée rejouerait toutes les 20 s)
+function renderLive() {
+  const st = $('#gamepage').querySelector('.gp-status');
+  if (st && state.live) st.replaceChildren(el('small', null, 'En jeu'), el('b', null, formatDuration(state.live.seconds)));
+}
+function onPlayEvent(m) {
+  if (m.type === 'tick') { state.live = { id: m.id, seconds: m.seconds }; if (state.page === m.id) renderLive(); return; }
   state.live = null; state.meta[m.id] = m.meta; state.stats = m.stats;
   renderStats(); if (state.page === m.id) renderGamePage();
-});
+}
+api.onPlay(onPlayEvent);
 
 // ---------- Démarrage ----------
 async function reload() {

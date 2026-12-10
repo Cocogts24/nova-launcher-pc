@@ -6,6 +6,7 @@ const { launchDetached } = require('./stores/spawn');
 const playtime = require('./stores/playtime');
 const report = require('./stores/report');
 const { readRegistry } = require('./stores/registry');
+const { readDataFile, writeDataFile } = require('./stores/datafile');
 const os = require('os');
 const { execFile } = require('child_process');
 const path = require('path');
@@ -21,18 +22,12 @@ let lastScan = { others: [], steam: [], epic: [], errors: [] }; // pour le rappo
 
 // ---------- Données persistantes (favoris, catégories perso, lancements...) ----------
 const dataFile = () => path.join(app.getPath('userData'), 'launcher-data.json');
-function loadData() {
-  try { return JSON.parse(fs.readFileSync(dataFile(), 'utf8')); }
-  catch { return { items: {}, extraPaths: [], settings: {} }; }
-}
+const loadData = () => readDataFile(dataFile(), () => ({ items: {}, extraPaths: [], settings: {} }));
 function today() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
-function saveData(d) {
-  fs.mkdirSync(path.dirname(dataFile()), { recursive: true });
-  fs.writeFileSync(dataFile(), JSON.stringify(d, null, 2), 'utf8');
-}
+const saveData = (d) => writeDataFile(dataFile(), d);
 
 // ---------- Détection de catégorie ----------
 // Clients, boutiques, launchers, émulateurs, gestionnaires de mods, trackers et installeurs : ce ne sont pas des jeux
@@ -280,9 +275,11 @@ function stopPlaytime() {
 function startPlaytime(id) {
   stopPlaytime();
   const entry = lastEntries.find((e) => e.id === id);
-  const watch = entry && playtime.watchFor(entry, PLAY_DEPS);
+  if (!entry || !playtime.isGame(entry, loadData().items?.[id])) return; // Chrome lancé depuis Nova n'est pas du temps de jeu
+  const watch = playtime.watchFor(entry, PLAY_DEPS);
   if (!watch) return;
-  const ctrl = playtime.createSessionController({ id, watch, exec: execOut, loadData, saveData, today, send: (m) => win?.webContents.send('play', m) });
+  const send = (m) => { if (win && !win.isDestroyed()) win.webContents.send('play', m); };
+  const ctrl = playtime.createSessionController({ id, watch, exec: execOut, loadData, saveData, today, send });
   const me = play = { ctrl, timer: null };
   me.timer = setInterval(async () => {
     try { await ctrl.tickOnce(); }

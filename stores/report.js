@@ -41,7 +41,8 @@ function buildReport({ version, osRelease, lang, date, presence = {}, others = [
   lines.push(`- Microsoft Store : ${presence.appx || 0} paquets`, '');
   const games = others.map((g) => `- ${g.kind} : ${g.name}`).sort((a, b) => a.localeCompare(b, 'fr'));
   lines.push('Jeux trouvés par boutique :', ...(games.length ? games : ['(aucun)']), '');
-  const sc = entries.filter((e) => e.source !== 'boutique').map((e) => `- ${e.autoCategory} : ${scrubName(e.name)}`).sort((a, b) => a.localeCompare(b, 'fr'));
+  // les liens web (.url http) ne sont jamais un jeu à détecter, et sont souvent personnels
+  const sc = entries.filter((e) => e.source !== 'boutique' && !/^https?:/i.test(e.target || '')).map((e) => `- ${e.autoCategory} : ${scrubName(e.name)}`).sort((a, b) => a.localeCompare(b, 'fr'));
   lines.push('Raccourcis du Bureau :', ...(sc.length ? sc : ['(aucun)']), '');
   lines.push('Erreurs de lecture :', ...(errors.length ? errors.map((e) => `- ${e}`) : ['(aucune)']));
   return anonymize(lines.join('\n'));

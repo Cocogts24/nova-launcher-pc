@@ -30,7 +30,7 @@ function candidateExes(entry, deps = {}) {
   const add = (n) => { if (n && !CLIENT_EXES.has(n) && !found.includes(n)) found.push(n); };
   add(exeName(entry?.store?.exe));
   add(exeName(entry?.target));
-  if (!found.length && entry?.store?.dir && typeof deps.readdir === 'function') {
+  if (entry?.store?.dir && typeof deps.readdir === 'function') { // même avec un exe connu : PlayGTAV.exe passe la main à GTA5.exe
     const list = (d) => { try { return deps.readdir(d) || []; } catch { return []; } };
     const top = list(entry.store.dir);
     for (const f of top) add(exeName(f));
@@ -96,6 +96,11 @@ function applySession(data, { id, day, startedAt, seconds, base }) {
   return data;
 }
 
+// Seuls les jeux ont un temps de jeu : jeu de boutique, ou raccourci rangé dans « Jeux » (par Nova ou par la personne)
+function isGame(entry, meta) {
+  return !!entry?.store || (meta?.category || entry?.autoCategory) === 'Jeux';
+}
+
 // Contrôleur d'une session : relie le watcher aux données et à l'interface. main.js appelle tickOnce()
 // toutes les 20 s et stop() à la fermeture ou au lancement suivant.
 //   loadData/saveData : fichier de données ; send(m) : événement 'play' vers l'interface
@@ -131,9 +136,11 @@ function createSessionController({ id, watch, exec, loadData, saveData, send, to
       if (!active) return;
       active = false;
       const { seconds, ran } = w.stop();
-      if (ran && seconds > saved) write(seconds);
+      if (!ran) return;
+      const d = seconds > saved ? write(seconds) : loadData();
+      send({ type: 'end', id, seconds, meta: d.items?.[id], stats: d.stats });
     },
   };
 }
 
-module.exports = { CLIENT_EXES, parseTasklist, candidateExes, watchFor, isRunning, createWatcher, applySession, createSessionController };
+module.exports = { CLIENT_EXES, parseTasklist, candidateExes, watchFor, isRunning, createWatcher, applySession, createSessionController, isGame };

@@ -1,7 +1,7 @@
 // Temps de jeu : surveillance d'une partie lancée depuis Nova (module pur, commandes et horloge injectées)
 const { test } = require('node:test');
 const assert = require('node:assert');
-const { parseTasklist, candidateExes, watchFor, isRunning, createWatcher, applySession, createSessionController, CLIENT_EXES } = require('../stores/playtime');
+const { parseTasklist, candidateExes, watchFor, isRunning, createWatcher, applySession, createSessionController, isGame, CLIENT_EXES } = require('../stores/playtime');
 
 const TASKLIST = '"System Idle Process","0","Services","0","8 Ko"\r\n"Dofus.exe","1234","Console","1","200 Ko"\r\n"Battle.net.exe","99","Console","1","50 Ko"\r\n';
 
@@ -160,4 +160,28 @@ test('createSessionController : abandon sans jeu, sans écriture ni événement'
   const { c, store, sent, tick } = fakeController([false, false], { waitMs: 10000 });
   await tick(); await tick();
   assert.equal(c.active, false); assert.equal(store.items.x.playtime, 100); assert.deepEqual(sent, []);
+});
+
+// ---- Corrections de relecture ----
+test('candidateExes ajoute les exe du dossier même quand un exe est connu (lanceur qui se termine aussitôt)', () => {
+  const deps = { readdir: (d) => (d === 'C:\\Games\\GTAV' ? ['PlayGTAV.exe', 'GTA5.exe', 'x64', 'readme.txt'] : []) };
+  assert.deepEqual(candidateExes({ store: { exe: 'C:\\Games\\GTAV\\PlayGTAV.exe', dir: 'C:\\Games\\GTAV' } }, deps), ['playgtav.exe', 'gta5.exe']);
+});
+
+test('createSessionController : stop annonce la fin de la session à l\'interface', async () => {
+  const a = fakeController([true, true]);
+  await a.tick(); await a.tick(); a.c.stop();
+  const end = a.sent[a.sent.length - 1];
+  assert.equal(end.type, 'end'); assert.equal(end.seconds, 40); assert.equal(end.meta.playtime, 140); assert.equal(end.stats.playtime['2026-12-11'], 90);
+  const b = fakeController([false]);
+  await b.tick(); b.c.stop();
+  assert.deepEqual(b.sent, []);
+});
+
+test('isGame : jeux de boutique, catégorie Jeux (auto ou choisie), rien d\'autre', () => {
+  assert.equal(isGame({ store: { kind: 'steam' }, autoCategory: 'Launchers' }), true);
+  assert.equal(isGame({ autoCategory: 'Jeux' }), true);
+  assert.equal(isGame({ autoCategory: 'Internet' }), false);
+  assert.equal(isGame({ autoCategory: 'Internet' }, { category: 'Jeux' }), true);
+  assert.equal(isGame({ autoCategory: 'Jeux' }, { category: 'Autres' }), false);
 });

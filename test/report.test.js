@@ -61,3 +61,17 @@ test('buildReport masque le prénom des raccourcis de profil de navigateur', () 
   assert.ok(!txt.includes('Camille'), txt);
   assert.ok(txt.includes('- Internet : Google Chrome') && txt.includes('- Jeux : Clash Royale'));
 });
+
+test('buildReport ignore les raccourcis web (.url http) : jamais un jeu à détecter, souvent personnels', () => {
+  const txt = buildReport({
+    version: '1', osRelease: '1', lang: 'fr', date: 'd', presence: {}, others: [],
+    entries: [
+      { name: 'Ma banque', autoCategory: 'Internet', source: 'bureau', target: 'https://banque.example' },
+      { name: 'Clash Royale', autoCategory: 'Jeux', source: 'bureau', target: 'googleplaygames://launch/?id=com.supercell.clashroyale' },
+      { name: 'Dofus', autoCategory: 'Jeux', source: 'bureau', target: 'C:\\Ankama\\Dofus.exe' },
+    ],
+    errors: [],
+  });
+  assert.ok(!txt.includes('Ma banque'), txt);
+  assert.ok(txt.includes('- Jeux : Clash Royale') && txt.includes('- Jeux : Dofus'), txt);
+});
