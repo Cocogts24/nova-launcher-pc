@@ -80,3 +80,10 @@ test('ankamaGames : icône v1 pour Retro, exe pour Wakfu, nom par défaut sinon'
   const sansZaap2 = { ...deps, exists: (p) => p !== AD + '\\zaap2\\games.json' && deps.exists(p) };
   assert.deepEqual(ankamaGames(sansZaap2).map((g) => g.name), ['Dofus Retro', 'Wakfu']); // v1 Dofus 3 : dossier sans exe → ignoré
 });
+
+test('ankamaGames : un fichier illisible ne cache pas les autres jeux', () => {
+  const wakfuCasse = { ...deps, readFile: (p) => { if (p === PROD1 + '\\wakfu\\main\\release.json') throw new Error('EACCES'); return deps.readFile(p); } };
+  assert.deepEqual(ankamaGames(wakfuCasse).map((g) => g.name), ['Dofus Retro', 'Dofus 3']);
+  const zaap2Casse = { ...deps, readFile: (p) => { if (p === AD + '\\zaap2\\games.json') throw new Error('EACCES'); return deps.readFile(p); } };
+  assert.deepEqual(ankamaGames(zaap2Casse).map((g) => g.name), ['Dofus Retro', 'Wakfu']);
+});

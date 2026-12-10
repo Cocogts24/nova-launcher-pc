@@ -46,3 +46,14 @@ test('otherStoreGames rend une liste même quand un lecteur casse', async () => 
   assert.ok(Array.isArray(games));
   for (const g of games) { assert.ok(g.kind && g.id && g.name, JSON.stringify(g)); assert.ok(Array.isArray(g.match)); }
 });
+
+test('matchStore : un dossier Ubisoft écrit avec des / relie quand même le raccourci', () => {
+  const ac = { kind: 'ubisoft', id: '5595', name: "Assassin's Creed Valhalla", dir: 'C:/Program Files (x86)/Ubisoft/Ubisoft Game Launcher/games/ACV', exe: null, iconPath: null, launch: 'uplay://launch/5595/0', match: ['uplay://launch/5595'] };
+  assert.equal(stores.matchStore(entry({ name: 'ACV', target: 'C:\\Program Files (x86)\\Ubisoft\\Ubisoft Game Launcher\\games\\ACV\\ACValhalla.exe' }), ac), true);
+  assert.equal(stores.matchStore(entry({ name: 'ACV', target: 'C:/Program Files (x86)/Ubisoft/Ubisoft Game Launcher/games/ACV/ACValhalla.exe' }), { ...ac, dir: 'C:\\Program Files (x86)\\Ubisoft\\Ubisoft Game Launcher\\games\\ACV' }), true);
+});
+
+test('otherStoreGames accepte des dossiers appData/programData injectés', async () => {
+  const games = await stores.otherStoreGames({ readLnk: () => ({}), readRegistry: async () => ({ uninstall: [], ubisoft: [], gog: [], galaxy: null, appx: [] }), appData: 'C:\\nulle-part\\AD', programData: 'C:\\nulle-part\\PD' });
+  assert.deepEqual(games, []);
+});

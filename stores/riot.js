@@ -38,7 +38,9 @@ function riotGames(deps) {
     const [, product, patchline] = m;
     const file = path.join(meta, d, `${d}.product_settings.yaml`);
     if (!deps.exists(file)) continue;
-    const { fullPath, root } = parseProductSettings(deps.readFile(file));
+    let settings;
+    try { settings = parseProductSettings(deps.readFile(file)); } catch { continue; } // un fichier illisible n'écarte que ce produit
+    const { fullPath, root } = settings;
     const dir = fullPath && deps.exists(fullPath) ? fullPath : null;
     let exeDir = dir;
     if (!dir) {

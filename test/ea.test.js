@@ -39,3 +39,8 @@ test('eaGames se rabat sur le premier exe du dossier sans installerdata.xml', ()
   assert.equal(f1.launch, f1.exe);
   assert.equal(f1.id, 'F1');
 });
+
+test('eaGames ignore les outils EA (anticheat, service de fond, EA Desktop, Origin)', () => {
+  const outils = ['EA anticheat', 'EA Anti-Cheat', 'EA Background Service', 'EA Desktop', 'Origin'].map((n) => ({ key: n, name: n, publisher: 'Electronic Arts', dir: BF6, icon: '', uninstall: '' }));
+  assert.deepEqual(eaGames({ uninstall: [...outils, reg.uninstall[1]] }, deps).map((g) => g.name), ['Battlefield 6']);
+});

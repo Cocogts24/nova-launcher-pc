@@ -13,7 +13,7 @@ const BNET_CODES = {
 
 function battlenetGames(reg, deps) {
   const blizzard = (reg.uninstall || []).filter((e) => /^blizzard entertainment$/i.test(e.publisher));
-  const client = blizzard.find((e) => /^battle\.net/i.test(e.name));
+  const client = blizzard.find((e) => /battle\.net/i.test(e.name)); // « Battle.net » ou l'ancien « Blizzard Battle.net »
   const bnetExe = client?.dir ? path.join(client.dir, 'Battle.net.exe') : DEFAULT_BNET;
   const bnet = deps.exists(bnetExe) ? bnetExe : deps.exists(DEFAULT_BNET) ? DEFAULT_BNET : null;
 
@@ -26,7 +26,7 @@ function battlenetGames(reg, deps) {
     out.push({
       kind: 'battlenet', id: uid, name: e.name, dir: e.dir, exe, iconPath: exe,
       launch: bnet && code ? { file: bnet, args: [`--exec=launch ${code}`] } : exe,
-      match: [uid, uid.replace(/_/g, '')],
+      match: [uid, uid.replace(/_/g, ''), ...(code ? [code.toLowerCase()] : [])], // ex. un raccourci battlenet://WTCG
     });
   }
   return out;

@@ -43,3 +43,11 @@ test('googleplayGames rend [] sans dossier et sans icône disparue', () => {
   const sansIcone = googleplayGames({ ...deps, exists: (p) => p !== ICON && deps.exists(p) });
   assert.equal(sansIcone[0].iconPath, null);
 });
+
+test('googleplayGames reconstruit le lien de lancement à partir de l\'identifiant', () => {
+  const sale = Buffer.from('H' + URL + 'Asuite', 'utf16le'); // « A » = longueur de la chaîne suivante, collée à l'URL dans le .lnk
+  const d = { ...deps, readFileBuffer: (p) => (p === USER + '\\Clash Royale.lnk' ? sale : bufs[p] || Buffer.alloc(0)) };
+  assert.equal(googleplayGames(d)[0].launch, 'googleplaygames://launch/?id=com.supercell.clashroyale&lid=1&pid=1');
+  const sansLid = { ...deps, readFileBuffer: (p) => (p === USER + '\\Clash Royale.lnk' ? Buffer.from('Hgoogleplaygames://launch/?id=com.x.y\0', 'utf16le') : bufs[p] || Buffer.alloc(0)) };
+  assert.equal(googleplayGames(sansLid)[0].launch, 'googleplaygames://launch/?id=com.x.y');
+});

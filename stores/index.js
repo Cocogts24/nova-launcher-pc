@@ -24,8 +24,8 @@ const FS_DEPS = {
 async function otherStoreGames(opts = {}) {
   const deps = {
     ...FS_DEPS,
-    appData: process.env.APPDATA || '',
-    programData: process.env.ProgramData || 'C:\\ProgramData',
+    appData: opts.appData || process.env.APPDATA || '',
+    programData: opts.programData || process.env.ProgramData || 'C:\\ProgramData',
     readLnk: opts.readLnk || (() => ({})),
   };
   let reg = EMPTY_REGISTRY;
@@ -42,9 +42,10 @@ async function otherStoreGames(opts = {}) {
 // Un raccourci du Bureau et un jeu de boutique sont le même jeu si le raccourci pointe dans son dossier,
 // si son lien ou ses arguments portent l'identifiant du jeu, ou si les noms normalisés sont égaux.
 function matchStore(entry, game) {
-  const target = String(entry.target || '').toLowerCase();
+  const win = (p) => String(p || '').toLowerCase().replace(/\//g, '\\'); // Ubisoft enregistre ses dossiers avec des /
+  const target = win(entry.target);
   if (game.dir && target) {
-    const dir = String(game.dir).toLowerCase().replace(/[\\/]+$/, '') + '\\';
+    const dir = win(game.dir).replace(/\\+$/, '') + '\\';
     if (target.startsWith(dir)) return true;
   }
   const hay = `${entry.url || ''} ${entry.args || ''}`.toLowerCase();

@@ -37,14 +37,24 @@ function parseRegistryJson(text) {
   };
 }
 
+// Une lecture réussie est gardée 60 s : un rescan (ajout d'un raccourci, installation Steam) ne relance pas PowerShell
+let cache = null; // { at, value }
+const resetRegistryCache = () => { cache = null; };
+
 // exec : injectable pour les tests (signature de child_process.execFile). Un PowerShell qui ne répond pas
 // (antivirus, stratégie d'entreprise) est tué après 20 s : Nova affiche alors les jeux sans ces boutiques.
-function readRegistry(exec = execFile) {
+function readRegistry(exec = execFile, { maxAge = 60000, now = Date.now } = {}) {
+  if (cache && now() - cache.at < maxAge) return Promise.resolve(cache.value);
   return new Promise((resolve) => {
     exec('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', PS_SCRIPT],
       { maxBuffer: 32e6, windowsHide: true, encoding: 'utf8', timeout: 20000, killSignal: 'SIGKILL' },
-      (err, stdout) => resolve(err && !stdout ? EMPTY_REGISTRY : parseRegistryJson(stdout || '')));
+      (err, stdout) => {
+        if (err && !stdout) return resolve(EMPTY_REGISTRY); // un échec n'est pas mémorisé : le prochain scan réessaie
+        const value = parseRegistryJson(stdout || '');
+        cache = { at: now(), value };
+        resolve(value);
+      });
   });
 }
 
-module.exports = { parseRegistryJson, readRegistry, EMPTY_REGISTRY, PS_SCRIPT };
+module.exports = { parseRegistryJson, readRegistry, resetRegistryCache, EMPTY_REGISTRY, PS_SCRIPT };

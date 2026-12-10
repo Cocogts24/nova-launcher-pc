@@ -59,7 +59,8 @@ function msstoreGames(reg, deps) {
     let name = null, manifest = { appId: null, displayName: null, logo: null };
     try { name = parseGameConfig(deps.readFile(cfg)).name; } catch {}
     try { manifest = parseAppxManifest(deps.readFile(path.join(root, 'AppxManifest.xml'))); } catch {}
-    name = name || manifest.displayName || id.split('_')[0];
+    name = name || manifest.displayName || '';
+    if (!name || /^ms-resource:/i.test(name)) name = id.split('_')[0]; // nom dans un fichier de ressources : on prend celui du paquet
     if (!manifest.appId || NOT_GAMES.test(name)) continue;
     const fam = familyName(id);
     out.push({

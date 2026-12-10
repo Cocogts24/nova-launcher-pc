@@ -35,7 +35,11 @@ function ankamaGames(deps) {
   const z1 = path.join(deps.appData, 'zaap', 'repositories', 'production');
   const found = new Map();
   const gamesJson = path.join(z2, 'games.json');
-  if (deps.exists(gamesJson)) for (const r of parseZaap2(deps.readFile(gamesJson))) found.set(`${r.game}/${r.release}`, r);
+  if (deps.exists(gamesJson)) {
+    let txt = '';
+    try { txt = deps.readFile(gamesJson); } catch {} // illisible : on se rabat sur l'ancien launcher
+    for (const r of parseZaap2(txt)) found.set(`${r.game}/${r.release}`, r);
+  }
 
   // Ancien launcher : seulement les versions inconnues de zaap2 et dont le dossier contient encore un exe
   let games = [];
@@ -48,7 +52,8 @@ function ankamaGames(deps) {
       if (found.has(key)) continue;
       const f = path.join(z1, game, release, 'release.json');
       if (!deps.exists(f)) continue;
-      const r = parseZaapRelease(deps.readFile(f));
+      let r;
+      try { r = parseZaapRelease(deps.readFile(f)); } catch { continue; } // un fichier illisible n'écarte que ce jeu
       if (!r || !deps.exists(r.dir) || !firstExe(r.dir, deps)) continue;
       found.set(key, r);
     }

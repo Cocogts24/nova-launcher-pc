@@ -47,3 +47,10 @@ test('battlenetGames prend le dossier de Battle.net dans le registre quand il di
   const d2 = { exists: (p) => p === autre + '\\Battle.net.exe' || existing.has(p) };
   assert.deepEqual(battlenetGames(r2, d2)[0].launch, { file: autre + '\\Battle.net.exe', args: ['--exec=launch WTCG'] });
 });
+
+test('battlenetGames reconnaît l\'ancien nom « Blizzard Battle.net » et met le code dans match', () => {
+  const r2 = { uninstall: [{ ...reg.uninstall[0], name: 'Blizzard Battle.net' }, reg.uninstall[1]] };
+  const games = battlenetGames(r2, deps);
+  assert.deepEqual(games.map((g) => g.name), ['Hearthstone']);
+  assert.ok(games[0].match.includes('wtcg'), 'code de lancement en minuscules dans match');
+});

@@ -2,7 +2,8 @@
 const path = require('path');
 const { stripIcon, firstExe } = require('./util');
 
-const NOT_GAMES = /^(ea app|ea desktop|origin)\b/i;
+// Le client lui-même et ses outils (anticheat, service de fond) ont aussi « Electronic Arts » pour éditeur
+const NOT_GAMES = /^(ea app|ea desktop|origin|ea anticheat|ea anti-cheat|ea background service)\b/i;
 
 function eaGames(reg, deps) {
   const out = [];

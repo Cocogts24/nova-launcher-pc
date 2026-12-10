@@ -1,7 +1,7 @@
 // Lecteur de registre : le JSON PowerShell devient une structure stable, accents intacts
 const { test } = require('node:test');
 const assert = require('node:assert');
-const { parseRegistryJson, readRegistry, EMPTY_REGISTRY } = require('../stores/registry');
+const { parseRegistryJson, readRegistry, resetRegistryCache, EMPTY_REGISTRY } = require('../stores/registry');
 
 test('parseRegistryJson garde les accents et normalise les listes', () => {
   const r = parseRegistryJson(JSON.stringify({
@@ -40,6 +40,7 @@ test('parseRegistryJson ne lance jamais', () => {
 });
 
 test('readRegistry borne la durée de PowerShell et ignore un BOM en tête', async () => {
+  resetRegistryCache();
   let opts;
   const fake = (_cmd, _args, o, cb) => { opts = o; cb(null, '\uFEFF{"uninstall":[{"PSChildName":"X","DisplayName":"Jeu X"}]}', ''); };
   const r = await readRegistry(fake);
@@ -49,6 +50,22 @@ test('readRegistry borne la durée de PowerShell et ignore un BOM en tête', asy
 });
 
 test('readRegistry rend le registre vide quand PowerShell est tué sans sortie', async () => {
+  resetRegistryCache();
   const fake = (_cmd, _args, _o, cb) => cb(Object.assign(new Error('timeout'), { killed: true }), '', '');
   assert.deepEqual(await readRegistry(fake), EMPTY_REGISTRY);
+});
+
+test('readRegistry mémorise un résultat réussi pendant 60 s, pas un échec', async () => {
+  resetRegistryCache();
+  let calls = 0, t = 0;
+  const ok = (_c, _a, _o, cb) => { calls++; cb(null, '{"uninstall":[]}', ''); };
+  const now = () => t;
+  await readRegistry(ok, { now }); await readRegistry(ok, { now });
+  assert.equal(calls, 1, 'deuxième lecture servie par le cache');
+  t = 61000; await readRegistry(ok, { now });
+  assert.equal(calls, 2, 'relu après 60 s');
+  resetRegistryCache();
+  const ko = (_c, _a, _o, cb) => { calls++; cb(Object.assign(new Error('timeout'), { killed: true }), '', ''); };
+  await readRegistry(ko, { now }); await readRegistry(ko, { now });
+  assert.equal(calls, 4, 'un échec n\'est pas mémorisé');
 });

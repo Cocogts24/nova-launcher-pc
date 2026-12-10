@@ -63,3 +63,10 @@ test('msstoreGames décrit Roblox et le lance par Windows', () => {
   assert.deepEqual(rob.launch, { file: 'explorer.exe', args: ['shell:AppsFolder\\ROBLOXCorporation.RobloxGDK_55nm5eh3cm0pr!Game'] });
   assert.deepEqual(rob.match, []);
 });
+
+test('msstoreGames remplace un nom « ms-resource » par le nom du paquet', () => {
+  const m = MANIFEST_ROB.replace('DisplayName="Roblox"', 'DisplayName="ms-resource:AppName"');
+  const r = { appx: [{ id: ROB_ID, root: 'C:\\WA\\Res' }] };
+  const d = { exists: (p) => p === 'C:\\WA\\Res\\AppxManifest.xml' || p === 'C:\\WA\\Res\\MicrosoftGame.config', readFile: (p) => (p.endsWith('AppxManifest.xml') ? m : '<Game><ShellVisuals Square150x150Logo="x.png" /></Game>'), readdir: () => [] };
+  assert.equal(msstoreGames(r, d)[0].name, 'ROBLOXCorporation.RobloxGDK');
+});

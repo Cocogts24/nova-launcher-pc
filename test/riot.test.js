@@ -56,3 +56,8 @@ test('riotGames nomme le PBE et rend [] sans Riot Client', () => {
   assert.ok(riotGames(avecPbe).some((g) => g.name === 'League of Legends (PBE)'));
   assert.deepEqual(riotGames({ ...deps, exists: (p) => p !== PD + '\\Riot Games\\RiotClientInstalls.json' && deps.exists(p) }), []);
 });
+
+test('riotGames : un fichier de produit illisible ne cache pas les autres jeux', () => {
+  const casse = { ...deps, readFile: (p) => { if (p === yaml('league_of_legends.pbe')) throw new Error('EACCES'); return deps.readFile(p); } };
+  assert.deepEqual(riotGames(casse).map((g) => g.name), ['League of Legends', 'Teamfight Tactics']);
+});
