@@ -19,22 +19,9 @@
       "output": "dist",
       "buildResources": "build"
     },
-    "files": [
-      "main.js",
-      "preload.js",
-      "stores/**/*",
-      "src/**/*",
-      "package.json"
-    ],
+    "files": ["main.js", "preload.js", "stores/**/*", "src/**/*", "package.json"],
     "win": {
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
       "icon": "build/icon.png"
     },
     "nsis": {
@@ -44,10 +31,7 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "Nova Launcher",
-      "installerLanguages": [
-        "fr_FR",
-        "en_US"
-      ],
+      "installerLanguages": ["fr_FR", "en_US"],
       "language": "1036",
       "deleteAppDataOnUninstall": false
     }
