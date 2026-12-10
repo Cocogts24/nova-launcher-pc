@@ -80,7 +80,8 @@ function renderGamePage() {
   const fav = el('button', 'gp-icon-btn' + (m.fav ? ' on' : '')); fav.append(ico('star', null, m.fav ? 'fill' : 'duotone')); fav.dataset.tip = t(m.fav ? 'Retirer des favoris' : 'Ajouter aux favoris');
   fav.onclick = () => setMeta(e, { fav: !m.fav });
   const dir = el('button', 'gp-icon-btn'); dir.append(ico('folder-open')); dir.dataset.tip = t("Ouvrir l'emplacement"); dir.onclick = () => api.reveal(e.path);
-  left.append(fav, dir);
+  left.append(fav);
+  if (e.store?.kind !== 'msstore') left.append(dir); // le dossier WindowsApps est fermé à l'Explorateur
   const status = el('div', 'gp-status');
   status.append(el('small', null, 'Prêt quand tu l\'es'), el('b', null, m.lastLaunch ? `On reprend là où tu t'étais arrêté ?` : `Première partie depuis Nova !`));
   const play = el('button', 'gp-play');

@@ -257,7 +257,7 @@ function openCtx(e, x, y) {
   item('palette', 'Choisir une image…', () => pickArt(e));
   if (m.customArt) item('wrench', "Remettre l'image d'origine", () => setMeta(e, { customArt: undefined }).then(() => loadArts(true)));
   item('pencil-simple', 'Renommer…', () => ask('Renommer', nameOf(e), [], (v) => setMeta(e, { name: v.trim() || undefined })));
-  item('folder-open', "Ouvrir l'emplacement", () => api.reveal(e.path));
+  if (e.store?.kind !== 'msstore') item('folder-open', "Ouvrir l'emplacement", () => api.reveal(e.path)); // WindowsApps est fermé à l'Explorateur
   ctx.append(el('hr'));
   item(m.hidden ? 'eye' : 'eye-slash', m.hidden ? 'Réafficher' : "Ce n'est pas un jeu (masquer)", () => setMeta(e, { hidden: !m.hidden }));
   if (e.source === 'ajout') item('trash', 'Retirer du launcher', async () => { await api.removeExtra(e.path); reload(); });

@@ -156,24 +156,24 @@ async function scan() {
     e.store = stores.pickStore(e, steam, epic, others);
     if (!e.store && /dofus|wakfu|waven/i.test(e.name)) e.store = { kind: 'ankama' };
     if (e.store) e.autoCategory = 'Jeux';
+    // Raccourci relié à un jeu que son client sait lancer (Battle.net, Riot, GOG…) : on passe par le client,
+    // qui fait la mise à jour avant de lancer, comme le dit la fiche du jeu
+    e.launchSpec = e.store && e.store.launch && typeof e.store.launch === 'object' ? e.store.launch : null;
     e.artId = stores.artAppid(e.name, e.store);
   }
   const keyOf = (g) => `${g.kind}:${g.appid || g.appName || g.id}`;
   const linked = new Set(entries.map((e) => e.store && keyOf(e.store)).filter(Boolean));
-  for (const g of [...steam, ...epic]) {
-    if (linked.has(keyOf(g))) continue;
-    entries.push({ id: keyOf(g), name: g.name, path: g.launch, target: g.exe || '', url: g.launch, args: '', ext: '.url', source: 'boutique', icon: g.exe ? await iconFor(g.exe) : null, autoCategory: 'Jeux', store: g, artId: stores.artAppid(g.name, g) });
-  }
-  for (const g of others) {
-    if (linked.has(keyOf(g))) continue;
-    const byUrl = typeof g.launch === 'string'; // sinon { file, args } : lancé par le client de la boutique ou par Windows
-    const iconSrc = g.iconPath || g.exe;
-    entries.push({
-      id: keyOf(g), name: g.name, path: byUrl ? g.launch : (g.exe || g.dir || ''), launchSpec: byUrl ? null : g.launch,
-      target: g.exe || '', url: byUrl ? g.launch : '', args: '', ext: '', source: 'boutique',
-      icon: iconSrc ? await iconFor(iconSrc) : null, autoCategory: 'Jeux', store: g, artId: stores.artAppid(g.name, g),
-    });
-  }
+  // Icônes des jeux de boutiques chargées en parallèle (comme celles des raccourcis)
+  const unlinked = [...steam, ...epic, ...others].filter((g) => !linked.has(keyOf(g)));
+  const icons = await Promise.all(unlinked.map((g) => { const src = g.iconPath || g.exe; return src ? iconFor(src) : null; }));
+  unlinked.forEach((g, i) => {
+    const base = { id: keyOf(g), name: g.name, target: g.exe || '', args: '', source: 'boutique', icon: icons[i], autoCategory: 'Jeux', store: g, artId: stores.artAppid(g.name, g) };
+    if (g.kind === 'steam' || g.kind === 'epic') return entries.push({ ...base, path: g.launch, url: g.launch, ext: '.url' });
+    // Autres boutiques : un lien (zaap://…), l'exe du jeu quand son client manque, ou { file, args } lancé par le client / par Windows
+    if (typeof g.launch !== 'string') return entries.push({ ...base, path: g.exe || g.dir || '', launchSpec: g.launch, url: '', ext: '' });
+    const isUrl = /^[a-z][\w.+-]*:\/\//i.test(g.launch);
+    entries.push({ ...base, path: g.launch, launchSpec: null, url: isUrl ? g.launch : '', ext: isUrl ? '.url' : path.extname(g.launch).toLowerCase() });
+  });
   launchSpecs = new Map(entries.filter((e) => e.launchSpec).map((e) => [e.id, e.launchSpec]));
   if (process.env.LAUNCHER_SNAPSHOT) fs.appendFileSync(process.env.LAUNCHER_SNAPSHOT + '.log', `scan: ${entries.length} entrées en ${Date.now() - t0} ms, ${entries.filter(e => e.icon).length} icônes\n` + (process.env.LAUNCHER_LOGCATS ? entries.map(e => `  ${e.autoCategory.padEnd(14)} ${e.name}`).sort().join('\n') + '\n' : ''));
   // Jours d'ouverture du launcher (pour la série de jours)
