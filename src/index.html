@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+  <title>Nova Launcher</title>
+  <link rel="stylesheet" href="fonts.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="hud.css" />
+  <link rel="stylesheet" href="console.css" />
+</head>
+<body>
+  <canvas id="bg"></canvas>
+  <div class="grain"></div>
+
+  <!-- Barre de titre -->
+  <header class="titlebar">
+    <div class="brand"><span class="logo" data-ico="spiky-explosion"></span>NOVA<span class="brand-sub">launcher</span></div>
+    <div class="drag"></div>
+    <div class="win-btns">
+      <button id="w-min" title="Réduire" data-ico="minus"></button>
+      <button id="w-max" title="Agrandir" data-ico="square"></button>
+      <button id="w-close" class="close" title="Fermer" data-ico="x"></button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- Barre d'icônes façon launcher de jeux -->
+    <aside class="rail">
+      <button class="rail-btn on" id="rail-home" data-tip="Accueil" data-ico="house"></button>
+      <div class="rail-sep"></div>
+      <div class="rail-games" id="rail-games"></div>
+      <div class="rail-sep"></div>
+      <button class="rail-btn dice" id="btn-dice" data-tip="La roue : à quoi on joue ?" data-ico="dice-five"></button>
+      <div class="rail-bottom">
+        <button class="rail-btn" id="btn-why" data-tip="Pourquoi Nova ?" data-ico="question"></button>
+        <button class="rail-btn" id="btn-install" data-tip="Installer un jeu" data-ico="chest"></button>
+      <button class="rail-btn" id="btn-add" data-tip="Ajouter un jeu" data-ico="plus"></button>
+        <button class="rail-btn" id="btn-settings" data-tip="Réglages" data-ico="gear-six"></button>
+      </div>
+    </aside>
+
+    <!-- Contenu -->
+    <div class="stage">
+    <div class="cz-bg" id="cz-bg"></div>
+    <main class="main" id="main">
+      <div class="season-banner hidden" id="season-banner"></div>
+      <section class="top">
+        <div class="greet">
+          <div class="clock" id="clock">00:00</div>
+          <div>
+            <h1 id="greeting">Bonjour</h1>
+            <p id="date" class="muted"></p>
+          </div>
+        </div>
+        <div class="search">
+          <span data-ico="magnifying-glass"></span>
+          <input id="q" placeholder="Rechercher un jeu…" autocomplete="off" spellcheck="false" />
+          <kbd>Ctrl K</kbd>
+        </div>
+      </section>
+
+      <section class="hero" id="hero"></section>
+      <section class="shelf" id="shelf"></section>
+
+      <section class="stats" id="stats"></section>
+
+      <section class="tipbar" id="tipbar"><b>LE SAVIEZ-VOUS ?</b><span id="tip-text"></span><button id="tip-next" title="Anecdote suivante" data-ico="arrow-right"></button></section>
+
+      <section class="row-section hidden" id="recent-wrap">
+        <h2><span class="dot"></span>Continuer</h2>
+        <div class="recent" id="recent"></div>
+      </section>
+
+      <section class="grid-section">
+        <nav id="cats" class="chips-row"></nav>
+        <div class="grid-head">
+          <h2 id="grid-title"><span class="dot"></span>Tous tes jeux</h2>
+          <div class="tools">
+            <div class="seg" id="sort">
+              <button data-sort="name" class="on">A–Z</button>
+              <button data-sort="launches">Populaires</button>
+              <button data-sort="recent">Récents</button>
+            </div>
+            <div class="seg" id="view">
+              <button data-view="grid" class="on" title="Grille" data-ico="squares-four"></button>
+              <button data-view="list" title="Liste" data-ico="list"></button>
+            </div>
+          </div>
+        </div>
+        <div class="grid" id="grid"></div>
+        <div class="empty hidden" id="empty">
+          <div class="empty-orb"></div>
+          <p>Désolé, ton jeu est dans un autre château.</p>
+          <span class="muted">Glisse un raccourci ou un .exe dans la fenêtre pour l'ajouter.</span>
+        </div>
+      </section>
+    </main>
+    <!-- Page d'un jeu -->
+    <section class="gamepage hidden" id="gamepage"></section>
+    </div>
+  </div>
+
+  <!-- Menu contextuel -->
+  <div class="ctx hidden" id="ctx"></div>
+
+  <!-- Réglages -->
+  <div class="modal hidden" id="settings">
+    <div class="panel">
+      <h3>Réglages</h3>
+      <label class="field">Couleur d'accent
+        <div class="swatches" id="swatches"></div>
+      </label>
+      <label class="field">Thème de saison et de fêtes
+        <select id="opt-season" class="text select"></select>
+      </label>
+      <label class="field">Taille des icônes
+        <input type="range" id="size" min="140" max="230" step="5" />
+      </label>
+      <label class="field">Réplique de film à l'entrée
+        <select id="opt-intro" class="text select"></select>
+      </label>
+      <label class="field">Langue
+        <select id="opt-lang" class="text select"><option value="fr">Français</option><option value="en">English</option></select>
+      </label>
+      <label class="toggle"><input type="checkbox" id="opt-auto" /><span></span>Ouvrir Nova au démarrage de Windows</label>
+      <label class="toggle"><input type="checkbox" id="opt-min" /><span></span>Réduire le launcher quand un jeu démarre</label>
+      <label class="toggle"><input type="checkbox" id="opt-sound" /><span></span>Effets sonores</label>
+      <label class="toggle"><input type="checkbox" id="opt-fx" /><span></span>Fond animé (particules)</label>
+      <label class="toggle"><input type="checkbox" id="opt-hidden" /><span></span>Afficher les jeux masqués</label>
+      <p class="muted small">Astuce : <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Espace</kbd> affiche le launcher de n'importe où.</p>
+      <p class="muted small credits">Icônes de jeu : Lorc, Delapouite &amp; contributeurs (game-icons.net), licence CC BY 3.0. Petites icônes : Phosphor Icons, licence MIT. Polices : Teko, Chakra Petch, Press Start 2P (licence OFL).</p>
+      <div class="panel-actions">
+        <button class="btn ghost" id="rescan">Rescanner le Bureau</button>
+        <button class="btn" id="settings-close">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Installer un jeu -->
+  <div class="modal hidden" id="install">
+    <div class="panel install-panel">
+      <h3>Installer un jeu</h3>
+      <p class="muted small inst-hint" id="install-hint"></p>
+      <div class="search inst-search"><span data-ico="magnifying-glass"></span><input id="install-q" placeholder="Nom du jeu…" autocomplete="off" spellcheck="false" /></div>
+      <div class="inst-results" id="install-results"></div>
+      <h4 class="inst-h4">Jeux gratuits populaires</h4>
+      <div class="inst-free-row" id="install-free"></div>
+      <div class="panel-actions"><button class="btn" id="install-close">Fermer</button></div>
+    </div>
+  </div>
+
+  <!-- Renommer / catégorie -->
+  <div class="modal hidden" id="prompt">
+    <div class="panel small-panel">
+      <h3 id="prompt-title"></h3>
+      <input id="prompt-input" class="text" />
+      <div class="chips" id="prompt-chips"></div>
+      <div class="panel-actions">
+        <button class="btn ghost" id="prompt-cancel">Annuler</button>
+        <button class="btn" id="prompt-ok">Valider</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- La roue « À quoi on joue ? » -->
+  <div class="modal hidden" id="roulette">
+    <div class="wheel-stage">
+      <div class="wheel-title"><small>ARCADE NOVA</small><h3>La roue du hasard</h3><span id="wheel-sub"></span></div>
+      <div class="wheel-wrap">
+                <canvas id="wheel"></canvas>
+        <div class="wheel-pointer" id="wheel-pointer"></div>
+        <button class="wheel-hub" id="wheel-hub"><span>SPIN</span></button>
+      </div>
+      <div class="roul-result" id="roul-result"></div>
+      <div class="panel-actions center">
+        <button class="btn ghost" id="roul-close">Fermer</button>
+        <button class="btn ghost" id="roul-spin" data-ico="arrow-clockwise">Relancer</button>
+        <button class="btn big" id="roul-play" disabled data-ico="play" data-ico-weight="fill">JOUER</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Présentation « Pourquoi Nova ? » -->
+  <div class="modal tour hidden" id="tour">
+    <div class="tour-card">
+      <div class="tour-slides" id="tour-slides"></div>
+      <div class="tour-foot">
+        <div class="tour-dots" id="tour-dots"></div>
+        <div class="tour-btns">
+          <button class="btn ghost" id="tour-skip">Passer</button>
+          <button class="btn big" id="tour-next">Suivant →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Intro animée -->
+  <div class="splash" id="splash">
+    <div class="splash-mark" data-ico="spiky-explosion"></div>
+    <div class="splash-word">NOVA</div>
+    <div class="splash-tag">Tous tes jeux. Un seul endroit.</div>
+    <button class="splash-start" id="press-start" disabled><span class="ps-wait">CHARGEMENT…</span><span class="ps-go">PRESS START</span></button>
+    <div class="splash-hint">Clique ou appuie sur Entrée</div>
+    <div class="splash-tip" id="splash-tip"></div>
+  </div>
+
+  <!-- Scène d'entrée (clins d'œil au cinéma) -->
+  <div class="intro hidden" id="intro">
+    <canvas id="intro-cv"></canvas>
+    <div class="intro-cap" id="intro-cap"><b></b><small></small></div>
+    <button class="intro-skip" id="intro-skip">Passer ›</button>
+  </div>
+
+  <div class="drop hidden" id="drop"><div><div class="drop-ring"></div>Lâche pour ajouter au launcher</div></div>
+  <div class="toasts" id="toasts"></div>
+
+  <script src="icons.js"></script>
+  <script src="i18n.js"></script>
+  <script src="refs.js"></script>
+  <script src="app.js"></script>
+  <script src="missions.js"></script>
+  <script src="gamepage.js"></script>
+  <script src="console.js"></script>
+  <script src="games.js"></script>
+  <script src="seasons.js"></script>
+  <script src="intro.js"></script>
+</body>
+</html>

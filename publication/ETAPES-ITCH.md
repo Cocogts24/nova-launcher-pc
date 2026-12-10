@@ -1,0 +1,31 @@
+# Mettre Nova en ligne sur itch.io — étapes
+
+Il faut un compte itch.io (gratuit) : https://itch.io/register
+
+1. Connecte-toi, puis va sur https://itch.io/game/new (menu « Upload new project »).
+2. **Title** : Nova Launcher. **Project URL** : nova-launcher (ou ce que tu veux).
+3. **Classification** : Tool. **Kind of project** : Downloadable.
+4. **Pricing** : « No payments » (gratuit).
+5. **Uploads** : clique sur « Upload files » et choisis `dist/Nova-Setup-1.0.0.exe`
+   (environ 100 Mo). Coche **Windows** à côté du fichier, et coche « This file will be played in the browser » : NON (laisse décoché).
+6. **Description** : colle le texte du fichier `page-itch.md` (section Description).
+7. **Cover image** : `publication/cover-630x500.png`.
+8. **Screenshots** : ajoute les images du dossier `publication/captures`.
+9. **Genre / Tags** : launcher, games, windows, utility, free.
+10. **Visibility & access** : « Public », puis **Save & view page**.
+
+Après publication, le lien sera du type https://TON-PSEUDO.itch.io/nova-launcher
+
+## Mettre à jour plus tard
+1. Change le numéro de version dans `package.json` (par exemple 1.0.1).
+2. Lance `npm run dist` : le nouvel installeur apparaît dans `dist/`.
+3. Sur itch.io, page du projet › Edit › Uploads : remplace le fichier.
+
+## Publié le 10 décembre 2026
+
+- Page publique : https://cocogts.itch.io/nova-launcher
+- Page d'édition : https://itch.io/game/edit/5570459
+- Fichier en ligne : Nova-Setup-1.0.0.exe (version 1.0.0, logo « spiky-explosion » de game-icons.net)
+- Pour une mise à jour : reconstruire l'installeur (`npm run dist`, depuis un chemin court), puis sur la page d'édition
+  supprimer l'ancien fichier, « Upload files » avec le nouveau, cocher Windows, enregistrer.
+- Le projet vit maintenant dans `Documents\Nova Launcher\launcher` (chemin court : `npm run dist` y marche directement).

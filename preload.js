@@ -1,0 +1,32 @@
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
+
+contextBridge.exposeInMainWorld('api', {
+  scan: () => ipcRenderer.invoke('scan'),
+  launch: (file, id) => ipcRenderer.invoke('launch', file, id),
+  art: (appid, custom) => ipcRenderer.invoke('art:get', appid, custom),
+  pickArt: (id) => ipcRenderer.invoke('art:pick', id),
+  storeStatus: () => ipcRenderer.invoke('stores:status'),
+  installInfo: () => ipcRenderer.invoke('install:info'),
+  installSearch: (q, lang) => ipcRenderer.invoke('install:search', q, lang),
+  installCover: (appid) => ipcRenderer.invoke('install:cover', appid),
+  installSteam: (appid) => ipcRenderer.invoke('install:steam', appid),
+  installSite: (key, lang) => ipcRenderer.invoke('install:site', key, lang),
+  getSteam: () => ipcRenderer.invoke('install:getsteam'),
+  openUrl: (url) => ipcRenderer.invoke('open:url', url),
+  setMeta: (id, patch) => ipcRenderer.invoke('meta:set', id, patch),
+  setSettings: (patch) => ipcRenderer.invoke('settings:set', patch),
+  reveal: (file) => ipcRenderer.invoke('reveal', file),
+  addDialog: () => ipcRenderer.invoke('add:dialog'),
+  addPaths: (paths) => ipcRenderer.invoke('add:paths', paths),
+  removeExtra: (file) => ipcRenderer.invoke('remove:extra', file),
+  getAutostart: () => ipcRenderer.invoke('autostart:get'),
+  setAutostart: (on) => ipcRenderer.invoke('autostart:set', on),
+  saveProgress: (p) => ipcRenderer.invoke('progress:save', p),
+  pathForFile: (f) => webUtils.getPathForFile(f),
+  win: {
+    min: () => ipcRenderer.send('win:min'),
+    max: () => ipcRenderer.send('win:max'),
+    close: () => ipcRenderer.send('win:close'),
+    onMaximized: (cb) => ipcRenderer.on('win:maximized', (_e, v) => cb(v)),
+  },
+});

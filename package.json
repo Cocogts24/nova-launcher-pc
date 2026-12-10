@@ -1,0 +1,44 @@
+{
+  "name": "nova-launcher",
+  "version": "1.0.0",
+  "description": "Nova Launcher : tous tes jeux au même endroit, dans une interface façon console",
+  "author": "Nova Launcher",
+  "license": "MIT",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "icon": "electron tools/make-icon.js",
+    "dist": "electron-builder --win nsis --x64"
+  },
+  "build": {
+    "appId": "fr.nova.launcher",
+    "productName": "Nova Launcher",
+    "artifactName": "Nova-Setup-${version}.${ext}",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "preload.js", "stores.js", "src/**/*", "package.json"],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Nova Launcher",
+      "installerLanguages": ["fr_FR", "en_US"],
+      "language": "1036",
+      "deleteAppDataOnUninstall": false
+    }
+  },
+  "devDependencies": {
+    "@fontsource/chakra-petch": "^5.3.1",
+    "@fontsource/press-start-2p": "^5.3.1",
+    "@fontsource/teko": "^5.3.1",
+    "@iconify-json/game-icons": "^1.2.4",
+    "@phosphor-icons/core": "^2.1.1",
+    "electron": "^33.0.0",
+    "electron-builder": "^26.0.0"
+  }
+}

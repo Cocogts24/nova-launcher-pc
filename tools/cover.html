@@ -1,0 +1,28 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../src/fonts.css"></head>
+<body style="margin:0;background:#0b0d16"><canvas id="c" width="630" height="500"></canvas>
+<script>
+async function draw() {
+  await Promise.all([document.fonts.load('700 96px Teko'), document.fonts.load('500 22px "Chakra Petch"'), document.fonts.load('700 18px "Chakra Petch"')]);
+  const c = document.getElementById('c'), x = c.getContext('2d'), W = 630, H = 500;
+  const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#1d2140'); g.addColorStop(1, '#090a12');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  // étoiles
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < 90; i++) { x.fillStyle = `rgba(255,255,255,${.15 + rnd() * .5})`; x.beginPath(); x.arc(rnd() * W, rnd() * H, rnd() * 1.8 + .4, 0, 7); x.fill(); }
+  // halo
+  const h = x.createRadialGradient(315, 190, 10, 315, 190, 260); h.addColorStop(0, 'rgba(255,196,0,.35)'); h.addColorStop(1, 'rgba(255,196,0,0)');
+  x.fillStyle = h; x.fillRect(0, 0, W, H);
+  // icône
+  const img = new Image(); img.src = '../build/icon.png'; await img.decode();
+  x.save(); x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 30; x.shadowOffsetY = 12; x.drawImage(img, 215, 70, 200, 200); x.restore();
+  // titre
+  x.textAlign = 'center'; x.fillStyle = '#f4f1ea'; x.font = '700 96px Teko';
+  x.fillText('NOVA LAUNCHER', 315, 375);
+  x.fillStyle = '#ffc400'; x.font = '500 22px "Chakra Petch"';
+  x.fillText('TOUS TES JEUX. UN SEUL ENDROIT.', 315, 410);
+  x.fillStyle = 'rgba(255,255,255,.55)'; x.font = '700 15px "Chakra Petch"';
+  x.fillText('WINDOWS 10 / 11  ·  GRATUIT  ·  FRANÇAIS & ENGLISH', 315, 455);
+  window.COVER = c.toDataURL('image/png');
+}
+draw();
+</script></body></html>
