@@ -1,6 +1,9 @@
 // Nova — raccourcis « protocole » (zaap://, googleplaygames://) : Electron rend un target vide,
 // on lit l'URL directement dans les octets UTF-16LE du .lnk.
-const URL_RE = /[a-z][\w.+-]*:\/\/[^\s"\0]+/i;
+// Schémas connus seulement : dans un .lnk chaque chaîne est précédée de sa longueur (un caractère
+// quelconque), et suivie directement de la chaîne suivante, sans séparateur.
+const SCHEMES = 'zaap|googleplaygames|steam|com\\.epicgames\\.launcher|uplay|origin2|battlenet|goggalaxy|ms-windows-store|roblox|minecraft|https?';
+const URL_RE = new RegExp(`(?:${SCHEMES}):\\/\\/[\\w\\-.~:/?#@!&'()*+,;=%]+`, 'i');
 
 function lnkUrl(buf) {
   if (!buf || !buf.length) return null;

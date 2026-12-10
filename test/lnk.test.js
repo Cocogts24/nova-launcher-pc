@@ -20,6 +20,11 @@ test('lnkUrl lit aussi une URL désalignée d\'un octet', () => {
   assert.equal(lnkUrl(buf), URL_GPG);
 });
 
+test('lnkUrl ignore ce qui suit une URL web collée à d\'autres chaînes (raccourci classique)', () => {
+  // Dans un .lnk, les chaînes se suivent sans séparateur : « https://discord.com » puis « $..\AppData\… »
+  assert.equal(lnkUrl(Buffer.from('https://discord.com$..\\AppData\\Local\\Discord\\Discord.exe9C:\\Users\\x', 'utf16le')), 'https://discord.com');
+});
+
 test('lnkUrl s\'arrête à un espace ou un guillemet', () => {
   assert.equal(lnkUrl(Buffer.from('a "' + URL_GPG + '" b', 'utf16le')), URL_GPG);
   assert.equal(lnkUrl(Buffer.from(URL_ZAAP + ' suite', 'utf16le')), URL_ZAAP);
