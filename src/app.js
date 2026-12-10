@@ -16,6 +16,7 @@ const state = {
   entries: [], meta: {}, settings: {},
   cat: 'Tout', q: '', sort: 'name', view: 'grid',
   heroIdx: 0, heroList: [], heroTimer: null,
+  live: null, // { id, seconds } pendant une partie suivie
 };
 
 // ---------- Utilitaires ----------
@@ -448,6 +449,13 @@ const fx = (() => {
   return o;
 })();
 
+// Partie en cours : le processus principal envoie les secondes jouées, puis la fin de la partie
+api.onPlay((m) => {
+  if (m.type === 'tick') { state.live = { id: m.id, seconds: m.seconds }; if (state.page === m.id) renderGamePage(); return; }
+  state.live = null; state.meta[m.id] = m.meta; state.stats = m.stats;
+  renderStats(); if (state.page === m.id) renderGamePage();
+});
+
 // ---------- Démarrage ----------
 async function reload() {
   const r = await api.scan();
@@ -487,9 +495,8 @@ function renderStats() {
   let streak = 0; while (days[daysAgo(streak)]) streak++;
   const week = [6, 5, 4, 3, 2, 1, 0].map((n) => !!days[daysAgo(n)]);
   const weekLaunches = [0, 1, 2, 3, 4, 5, 6].reduce((t, n) => t + (launches[daysAgo(n)] || 0), 0);
-  const total = Object.values(state.meta).reduce((t, m) => t + (m.launches || 0), 0);
   const top = state.entries.filter((e) => metaOf(e).launches).sort((a, b) => metaOf(b).launches - metaOf(a).launches)[0];
-  const saved = Math.round((total * 12) / 60); // ~12 s gagnées par lancement (plus besoin de chercher l'icône)
+  const weekPlay = [0, 1, 2, 3, 4, 5, 6].reduce((t, n) => t + ((s.playtime || {})[daysAgo(n)] || 0), 0);
 
   const box = $('#stats'); box.innerHTML = '';
   box.classList.toggle('hidden', !!state.q);
@@ -504,7 +511,7 @@ function renderStats() {
   stat('', 'rocket-launch', weekLaunches, weekLaunches > 1 ? 'lancements cette semaine' : 'lancement cette semaine');
   if (top) { const c = stat('', iconNode(top), nameOf(top), t('ton n°1 · {n} lancements', { n: metaOf(top).launches })); dominant(top.icon).then((col) => col && c.querySelector('.si').style.setProperty('background', col.replace('rgb', 'rgba').replace(')', ', .25)'))); }
   else stat('', 'crown', '—', 'lance un jeu pour élire ton n°1');
-  stat('', 'hourglass', `${saved} min`, 'gagnées à ne plus chercher tes icônes');
+  stat('', 'hourglass', formatDuration(weekPlay), 'de jeu cette semaine');
 }
 
 // ---------- Confettis ----------

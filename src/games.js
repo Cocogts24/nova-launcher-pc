@@ -146,7 +146,7 @@ renderGamePage = function () {
   const status = gp.querySelector('.gp-status');
   if (st?.installing) status.replaceChildren(el('small', null, up), el('b', null, t('{s} télécharge le jeu. Tu pourras jouer dès que ce sera fini.', { s: sn || t('La boutique') })));
   else if (up) status.replaceChildren(el('small', null, up), el('b', null, t('{s} télécharge la mise à jour, puis le jeu se lance tout seul.', { s: sn || t('La boutique') })));
-  else if (st?.kind && st.kind !== 'steam') status.replaceChildren(el('small', null, "Prêt quand tu l'es"), el('b', null, t("S'il y a une mise à jour, {s} la fait avant de lancer le jeu.", { s: sn })));
+  else if (st?.kind && st.kind !== 'steam' && !(state.live && state.live.id === e.id)) status.replaceChildren(el('small', null, "Prêt quand tu l'es"), el('b', null, t("S'il y a une mise à jour, {s} la fait avant de lancer le jeu.", { s: sn }))); // pendant la partie, gamepage.js affiche « En jeu »
   const play = gp.querySelector('.gp-play');
   play.innerHTML = `<span>${st?.installing ? t('INSTALLATION…') : st?.update ? t('METTRE À JOUR') : t('JOUER')}</span>`;
   play.disabled = !!st?.installing;

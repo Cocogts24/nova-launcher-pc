@@ -67,7 +67,9 @@ function renderGamePage() {
   ht.append(kick, el('h1', 'gp-title', nameOf(e).replace(/[®™]/g, '')));
   const chips = el('div', 'gp-chips');
   [['rocket-launch', t(plural(m.launches || 0) ? '{n} lancements' : '{n} lancement', { n: m.launches || 0 })], ['clock', m.lastLaunch ? t('Dernière partie {a}', { a: ago(m.lastLaunch) }) : t('Jamais lancé depuis Nova')],
-   ['calendar-dots', t(plural(nDays) ? '{n} jours joués' : '{n} jour joué', { n: nDays })]]
+   ['calendar-dots', t(plural(nDays) ? '{n} jours joués' : '{n} jour joué', { n: nDays })],
+   ...(m.playtime > 0 ? [['hourglass', t('{d} de jeu', { d: formatDuration(m.playtime) })]] : []),
+   ...(m.lastSession ? [['stopwatch', t('dernière partie : {d}', { d: formatDuration(m.lastSession.seconds) })]] : [])]
     .forEach(([i, t]) => chips.append(elI('span', null, i, t)));
   ht.append(chips);
   head.append(logo, ht);
@@ -83,7 +85,9 @@ function renderGamePage() {
   left.append(fav);
   if (e.store?.kind !== 'msstore') left.append(dir); // le dossier WindowsApps est fermé à l'Explorateur
   const status = el('div', 'gp-status');
-  status.append(el('small', null, 'Prêt quand tu l\'es'), el('b', null, m.lastLaunch ? `On reprend là où tu t'étais arrêté ?` : `Première partie depuis Nova !`));
+  const live = state.live && state.live.id === e.id ? state.live : null;
+  if (live) status.append(el('small', null, 'En jeu'), el('b', null, formatDuration(live.seconds)));
+  else status.append(el('small', null, 'Prêt quand tu l\'es'), el('b', null, m.lastLaunch ? `On reprend là où tu t'étais arrêté ?` : `Première partie depuis Nova !`));
   const play = el('button', 'gp-play');
   play.innerHTML = `<span>${t('JOUER')}</span>`;
   play.onclick = (ev) => launch(e, play, ev);

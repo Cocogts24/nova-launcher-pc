@@ -47,7 +47,7 @@ const I18N = { en: {
   // ---- Stats ----
   '{n} jour': '{n} day', '{n} jours': '{n} days', 'de série': 'streak', 'lancement cette semaine': 'launch this week', 'lancements cette semaine': 'launches this week',
   'ton n°1 · {n} lancements': 'your #1 · {n} launches', 'lance un jeu pour élire ton n°1': 'play a game to crown your #1',
-  'gagnées à ne plus chercher tes icônes': 'saved not hunting for icons',
+  'de jeu cette semaine': 'played this week', '{d} de jeu': '{d} played', 'dernière partie : {d}': 'last session: {d}', 'En jeu': 'Playing',
   // ---- Roue ----
   'ARCADE NOVA': 'NOVA ARCADE', 'La roue du hasard': 'The wheel of fortune', 'Relancer': 'Spin again',
   '{n} jeu sur la roue · 1 tour = 1 crédit (gratuit)': '{n} game on the wheel · 1 spin = 1 credit (free)',
