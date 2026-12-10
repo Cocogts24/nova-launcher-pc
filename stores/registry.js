@@ -23,7 +23,7 @@ const str = (v) => (v == null ? '' : String(v));
 
 function parseRegistryJson(text) {
   let j;
-  try { j = JSON.parse(text); } catch { return EMPTY_REGISTRY; }
+  try { j = JSON.parse(String(text || '').replace(/^﻿/, '')); } catch { return EMPTY_REGISTRY; }
   if (!j || typeof j !== 'object') return EMPTY_REGISTRY;
   return {
     uninstall: asList(j.uninstall).filter(Boolean).map((e) => ({
@@ -37,10 +37,12 @@ function parseRegistryJson(text) {
   };
 }
 
-function readRegistry() {
+// exec : injectable pour les tests (signature de child_process.execFile). Un PowerShell qui ne répond pas
+// (antivirus, stratégie d'entreprise) est tué après 20 s : Nova affiche alors les jeux sans ces boutiques.
+function readRegistry(exec = execFile) {
   return new Promise((resolve) => {
-    execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', PS_SCRIPT],
-      { maxBuffer: 32e6, windowsHide: true, encoding: 'utf8' },
+    exec('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', PS_SCRIPT],
+      { maxBuffer: 32e6, windowsHide: true, encoding: 'utf8', timeout: 20000, killSignal: 'SIGKILL' },
       (err, stdout) => resolve(err && !stdout ? EMPTY_REGISTRY : parseRegistryJson(stdout || '')));
   });
 }

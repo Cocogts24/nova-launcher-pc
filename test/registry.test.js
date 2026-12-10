@@ -1,7 +1,7 @@
 // Lecteur de registre : le JSON PowerShell devient une structure stable, accents intacts
 const { test } = require('node:test');
 const assert = require('node:assert');
-const { parseRegistryJson, EMPTY_REGISTRY } = require('../stores/registry');
+const { parseRegistryJson, readRegistry, EMPTY_REGISTRY } = require('../stores/registry');
 
 test('parseRegistryJson garde les accents et normalise les listes', () => {
   const r = parseRegistryJson(JSON.stringify({
@@ -37,4 +37,18 @@ test('parseRegistryJson renomme ubisoft et appx', () => {
 test('parseRegistryJson ne lance jamais', () => {
   assert.deepEqual(parseRegistryJson('pas du json'), EMPTY_REGISTRY);
   assert.deepEqual(parseRegistryJson(''), EMPTY_REGISTRY);
+});
+
+test('readRegistry borne la durée de PowerShell et ignore un BOM en tête', async () => {
+  let opts;
+  const fake = (_cmd, _args, o, cb) => { opts = o; cb(null, '\uFEFF{"uninstall":[{"PSChildName":"X","DisplayName":"Jeu X"}]}', ''); };
+  const r = await readRegistry(fake);
+  assert.ok(opts.timeout >= 5000 && opts.timeout <= 60000, 'timeout raisonnable');
+  assert.equal(opts.killSignal, 'SIGKILL');
+  assert.equal(r.uninstall[0].name, 'Jeu X');
+});
+
+test('readRegistry rend le registre vide quand PowerShell est tué sans sortie', async () => {
+  const fake = (_cmd, _args, _o, cb) => cb(Object.assign(new Error('timeout'), { killed: true }), '', '');
+  assert.deepEqual(await readRegistry(fake), EMPTY_REGISTRY);
 });

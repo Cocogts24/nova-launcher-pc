@@ -2,12 +2,15 @@
 const { app, BrowserWindow, ipcMain, shell, dialog, globalShortcut, nativeImage, net } = require('electron');
 const stores = require('./stores');
 const { lnkUrl } = require('./stores/lnk');
-const { spawn } = require('child_process');
+const { launchDetached } = require('./stores/spawn');
 const path = require('path');
 const fs = require('fs');
 
 const EXTENSIONS = ['.lnk', '.url', '.exe', '.appref-ms', '.bat'];
 let win;
+// Commandes { file, args } des jeux lancés par leur client, construites par scan() : le processus principal ne lance
+// que celles-ci, jamais une commande envoyée par l'interface
+let launchSpecs = new Map();
 
 // ---------- Données persistantes (favoris, catégories perso, lancements...) ----------
 const dataFile = () => path.join(app.getPath('userData'), 'launcher-data.json');
@@ -171,6 +174,7 @@ async function scan() {
       icon: iconSrc ? await iconFor(iconSrc) : null, autoCategory: 'Jeux', store: g, artId: stores.artAppid(g.name, g),
     });
   }
+  launchSpecs = new Map(entries.filter((e) => e.launchSpec).map((e) => [e.id, e.launchSpec]));
   if (process.env.LAUNCHER_SNAPSHOT) fs.appendFileSync(process.env.LAUNCHER_SNAPSHOT + '.log', `scan: ${entries.length} entrées en ${Date.now() - t0} ms, ${entries.filter(e => e.icon).length} icônes\n` + (process.env.LAUNCHER_LOGCATS ? entries.map(e => `  ${e.autoCategory.padEnd(14)} ${e.name}`).sort().join('\n') + '\n' : ''));
   // Jours d'ouverture du launcher (pour la série de jours)
   const st = data.stats ||= { days: {}, launches: {} };
@@ -230,14 +234,10 @@ ipcMain.handle('launch', async (_e, file, id) => {
   // met le jeu à jour en arrière-plan puis le lance
   let err = '';
   if (file && typeof file === 'object') {
-    // Jeu lancé par le client de sa boutique (Battle.net, Riot, GOG…) ou par Windows (Microsoft Store) : { file, args }
-    err = await new Promise((done) => {
-      try {
-        const child = spawn(file.file, file.args || [], { detached: true, stdio: 'ignore', windowsHide: false });
-        child.once('spawn', () => { child.unref(); done(''); });
-        child.once('error', (x) => done(String(x.message || x)));
-      } catch (x) { done(String(x.message || x)); }
-    });
+    // Jeu lancé par le client de sa boutique (Battle.net, Riot, GOG…) ou par Windows (Microsoft Store) :
+    // on ignore l'objet reçu et on lance la commande que scan() a construite pour cet id
+    const spec = launchSpecs.get(id);
+    err = spec ? await launchDetached(spec) : 'Lancement inconnu : relance Nova';
   } else if (/^[a-z][\w.+-]*:\/\//i.test(file) && !/^[a-z]:\\/i.test(file)) { try { await shell.openExternal(file); } catch (x) { err = String(x.message || x); } }
   else err = await shell.openPath(file);
   if (err) return { ok: false, error: err };
