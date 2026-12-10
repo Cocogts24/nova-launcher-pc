@@ -36,3 +36,9 @@ Après publication, le lien sera du type https://TON-PSEUDO.itch.io/nova-launche
 - L'ancien Nova-Setup-1.0.0.exe a été **supprimé** de la page (bouton « Delete file », suppression définitive, confirmée par une case à cocher dans la boîte de dialogue itch.io). Seul Nova-Setup-1.1.0.exe reste en ligne.
 - Description de la page : section « Nouveau dans la version 1.1 » (FR et EN) et paragraphe « Vie privée » mis à jour, textes dans `page-itch.md`.
 - Marche à suivre qui a fonctionné : envoyer le nouveau fichier avec « Upload files » (il s'ajoute sous l'ancien), cocher Windows dessus, masquer ou supprimer l'ancien, Save, puis vérifier la page publique en navigation privée.
+
+## Devlog 1.1.0 (10 décembre 2026)
+
+- Publié : https://cocogts.itch.io/nova-launcher/devlog/1849408/version-110-nova-trouve-tes-jeux-mme-sans-raccourci
+- Texte dans `devlog-1.1.0.md`. Type « Mise à jour ou annonce générale », langues French + English, commentaires activés.
+- Pour un prochain devlog : page du projet › « New devlog » (https://itch.io/dashboard/game/5570459/new-devlog), titre, type de publication, texte, langues, cocher « Publié », Enregistrer.
