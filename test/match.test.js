@@ -23,6 +23,15 @@ test('matchStore : même nom normalisé, sinon rien', () => {
   assert.equal(stores.matchStore(entry({ name: 'Dofus 3.0' }), { ...dofus3, dir: null, match: [] }), false);
 });
 
+test('pickStore : un jeu détecté passe avant la famille devinée par le lien', () => {
+  const dofusLnk = entry({ name: 'Dofus 3.0', url: 'zaap://Krosmoz/game/dofus/dofus3/windows?launch' });
+  assert.equal(stores.pickStore(dofusLnk, [], [], [retro, dofus3]), dofus3);
+  assert.deepEqual(stores.pickStore(dofusLnk, [], [], []), { kind: 'ankama' }); // rien de détecté : on garde la famille
+  const steamGame = { kind: 'steam', appid: 2100280, name: 'World of Tanks HEAT', launch: 'steam://rungameid/2100280' };
+  assert.equal(stores.pickStore(entry({ name: 'WoT', url: 'steam://rungameid/2100280' }), [steamGame], [], [hearthstone]), steamGame);
+  assert.equal(stores.pickStore(entry({ name: 'Blender', target: 'C:\\Blender\\blender.exe' }), [], [], [hearthstone]), null);
+});
+
 test('stores ré-exporte Steam et Epic', () => {
   assert.equal(typeof stores.steamGames, 'function');
   assert.equal(typeof stores.epicGames, 'function');

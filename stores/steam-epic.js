@@ -53,6 +53,8 @@ function epicGames() {
     .filter((j) => j && (j.AppCategories || []).includes('games') && !(j.AppCategories || []).includes('plugins') && !/unreal engine|bridge|fab/i.test(j.DisplayName))
     .map((j) => ({
       kind: 'epic', appName: j.AppName, name: j.DisplayName.replace(/[®™]/g, ''),
+      dir: j.InstallLocation || null,
+      exe: j.InstallLocation && j.LaunchExecutable ? path.join(j.InstallLocation, j.LaunchExecutable) : null,
       launch: `com.epicgames.launcher://apps/${j.CatalogNamespace}%3A${j.CatalogItemId}%3A${j.AppName}?action=launch&silent=true`,
     }));
 }

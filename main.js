@@ -1,6 +1,8 @@
 ﻿// Nova Launcher — processus principal Electron
 const { app, BrowserWindow, ipcMain, shell, dialog, globalShortcut, nativeImage, net } = require('electron');
 const stores = require('./stores');
+const { lnkUrl } = require('./stores/lnk');
+const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 
@@ -91,6 +93,8 @@ async function buildEntry(full, source) {
       if (s.icon && fs.existsSync(s.icon)) iconSrc = s.icon;
       else if (target && fs.existsSync(target)) iconSrc = target;
     } catch {}
+    // Raccourci vers un lien (zaap://, googleplaygames://) : Windows ne donne pas de cible, on lit l'URL dans le fichier
+    if (!target) { try { url = lnkUrl(fs.readFileSync(full)) || ''; } catch {} }
   } else if (ext === '.url') {
     const u = parseUrlFile(full);
     url = u.url || '';
@@ -137,20 +141,35 @@ async function scan() {
   const t0 = Date.now();
   // On n'affiche pas le raccourci du launcher lui-même
   const self = process.execPath.toLowerCase();
-  const entries = (await Promise.all([...files.values()].map(([f, s]) => buildEntry(f, s))))
-    .filter((e) => (e.target || '').toLowerCase() !== self);
+  // Les raccourcis et les jeux des autres boutiques (registre, fichiers des launchers) se lisent en parallèle
+  const [built, others] = await Promise.all([
+    Promise.all([...files.values()].map(([f, s]) => buildEntry(f, s))),
+    stores.otherStoreGames({ readLnk: (p) => shell.readShortcutLink(p) }),
+  ]);
+  const entries = built.filter((e) => (e.target || '').toLowerCase() !== self);
   // Boutiques : on relie chaque raccourci à sa boutique et on ajoute les jeux installés absents du Bureau
   const steam = stores.steamGames(), epic = stores.epicGames();
   for (const e of entries) {
-    e.store = stores.storeOf(e, steam, epic);
+    e.store = stores.pickStore(e, steam, epic, others);
     if (!e.store && /dofus|wakfu|waven/i.test(e.name)) e.store = { kind: 'ankama' };
     if (e.store) e.autoCategory = 'Jeux';
     e.artId = stores.artAppid(e.name, e.store);
   }
-  const linked = new Set(entries.map((e) => e.store && (e.store.appid || e.store.appName)).filter(Boolean));
+  const keyOf = (g) => `${g.kind}:${g.appid || g.appName || g.id}`;
+  const linked = new Set(entries.map((e) => e.store && keyOf(e.store)).filter(Boolean));
   for (const g of [...steam, ...epic]) {
-    if (linked.has(g.appid || g.appName)) continue;
-    entries.push({ id: `${g.kind}:${g.appid || g.appName}`, name: g.name, path: g.launch, target: '', url: g.launch, ext: '.url', source: 'boutique', icon: null, autoCategory: 'Jeux', store: g, artId: stores.artAppid(g.name, g) });
+    if (linked.has(keyOf(g))) continue;
+    entries.push({ id: keyOf(g), name: g.name, path: g.launch, target: g.exe || '', url: g.launch, args: '', ext: '.url', source: 'boutique', icon: g.exe ? await iconFor(g.exe) : null, autoCategory: 'Jeux', store: g, artId: stores.artAppid(g.name, g) });
+  }
+  for (const g of others) {
+    if (linked.has(keyOf(g))) continue;
+    const byUrl = typeof g.launch === 'string'; // sinon { file, args } : lancé par le client de la boutique ou par Windows
+    const iconSrc = g.iconPath || g.exe;
+    entries.push({
+      id: keyOf(g), name: g.name, path: byUrl ? g.launch : (g.exe || g.dir || ''), launchSpec: byUrl ? null : g.launch,
+      target: g.exe || '', url: byUrl ? g.launch : '', args: '', ext: '', source: 'boutique',
+      icon: iconSrc ? await iconFor(iconSrc) : null, autoCategory: 'Jeux', store: g, artId: stores.artAppid(g.name, g),
+    });
   }
   if (process.env.LAUNCHER_SNAPSHOT) fs.appendFileSync(process.env.LAUNCHER_SNAPSHOT + '.log', `scan: ${entries.length} entrées en ${Date.now() - t0} ms, ${entries.filter(e => e.icon).length} icônes\n` + (process.env.LAUNCHER_LOGCATS ? entries.map(e => `  ${e.autoCategory.padEnd(14)} ${e.name}`).sort().join('\n') + '\n' : ''));
   // Jours d'ouverture du launcher (pour la série de jours)
@@ -210,11 +229,20 @@ ipcMain.handle('launch', async (_e, file, id) => {
   // Les jeux des boutiques passent par leur lien (steam://, com.epicgames...) : la boutique
   // met le jeu à jour en arrière-plan puis le lance
   let err = '';
-  if (/^[a-z][\w.+-]*:\/\//i.test(file) && !/^[a-z]:\\/i.test(file)) { try { await shell.openExternal(file); } catch (x) { err = String(x.message || x); } }
+  if (file && typeof file === 'object') {
+    // Jeu lancé par le client de sa boutique (Battle.net, Riot, GOG…) ou par Windows (Microsoft Store) : { file, args }
+    err = await new Promise((done) => {
+      try {
+        const child = spawn(file.file, file.args || [], { detached: true, stdio: 'ignore', windowsHide: false });
+        child.once('spawn', () => { child.unref(); done(''); });
+        child.once('error', (x) => done(String(x.message || x)));
+      } catch (x) { done(String(x.message || x)); }
+    });
+  } else if (/^[a-z][\w.+-]*:\/\//i.test(file) && !/^[a-z]:\\/i.test(file)) { try { await shell.openExternal(file); } catch (x) { err = String(x.message || x); } }
   else err = await shell.openPath(file);
   if (err) return { ok: false, error: err };
   const data = loadData();
-  const m = data.items[id || file.toLowerCase()] ||= {};
+  const m = data.items[id || String(file.file || file).toLowerCase()] ||= {};
   m.launches = (m.launches || 0) + 1;
   m.lastLaunch = Date.now();
   (m.days ||= {})[today()] = 1;

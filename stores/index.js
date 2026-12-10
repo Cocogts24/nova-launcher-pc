@@ -52,4 +52,12 @@ function matchStore(entry, game) {
   return !!entry.name && norm(entry.name) === norm(game.name);
 }
 
-module.exports = { ...steamEpic, otherStoreGames, matchStore, norm };
+// Boutique d'un raccourci : Steam/Epic par leur lien, sinon un jeu détecté qui lui correspond,
+// sinon la famille devinée par le lien (zaap://, googleplaygames://) pour garder au moins le libellé.
+function pickStore(entry, steam, epic, others) {
+  const s = steamEpic.storeOf(entry, steam, epic);
+  if (s && (s.appid || s.appName)) return s;
+  return (others || []).find((g) => matchStore(entry, g)) || s || null;
+}
+
+module.exports = { ...steamEpic, otherStoreGames, matchStore, pickStore, norm };

@@ -34,7 +34,10 @@ async function pickArt(e) {
 }
 
 // ---------- Mises à jour / installation : libellés ----------
-const storeName = { steam: 'Steam', epic: 'Epic Games', ankama: 'Ankama', googleplay: 'Google Play Jeux' };
+const storeName = {
+  steam: 'Steam', epic: 'Epic Games', ankama: 'Ankama', googleplay: 'Google Play Jeux',
+  battlenet: 'Battle.net', riot: 'Riot Games', msstore: 'Microsoft Store', ubisoft: 'Ubisoft Connect', gog: 'GOG Galaxy', ea: 'EA app',
+};
 const pctOf = (st) => (st.pct != null ? st.pct : null);
 function badgeLabel(st) {
   if (!st) return null;

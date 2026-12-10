@@ -22,7 +22,7 @@
     "files": [
       "main.js",
       "preload.js",
-      "stores.js",
+      "stores/**/*",
       "src/**/*",
       "package.json"
     ],

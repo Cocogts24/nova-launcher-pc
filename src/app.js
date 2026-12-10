@@ -230,7 +230,7 @@ async function launch(e, node, ev, fromRoulette) {
   }
   blip(520, .12, .05, 'triangle'); setTimeout(() => blip(780, .14, .04, 'triangle'), 90);
   const tst = toast(e, catOf(e) === 'Jeux' ? launchLine(nameOf(e)) : t('Ouverture de {j}…', { j: nameOf(e) }), true);
-  const res = await api.launch(e.path, e.id);
+  const res = await api.launch(e.launchSpec || e.path, e.id);
   if (res.ok) { state.meta[e.id] = res.meta; state.stats = res.stats; setTimeout(() => { renderRecent(); renderCats(); renderStats(); onLaunched(e, prevLast, fromRoulette); }, 700); }
   else { tst.lastChild.textContent = t("Impossible d'ouvrir : {e}", { e: res.error }); }
   setTimeout(() => { tst.classList.add('out'); setTimeout(() => tst.remove(), 300); }, 2200);
