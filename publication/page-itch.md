@@ -51,6 +51,9 @@ Nova fonctionne sur **Windows 10 et 11 (64 bits)**. Il ne modifie pas tes jeux :
 ### Vie privée
 Nova ne collecte rien et n'envoie rien. Pour retrouver tes jeux, il lit seulement les raccourcis de ton Bureau, les dossiers de Steam et d'Epic, la liste des programmes installés de Windows et les fichiers des launchers (Battle.net, Riot, Ankama, Google Play Jeux, Microsoft Store, Ubisoft, GOG, EA). Les images des jeux Steam sont téléchargées depuis Steam et gardées sur ton PC. Pour compter ton temps de jeu, Nova regarde toutes les 20 secondes si le jeu que tu viens de lancer tourne encore (liste des processus Windows, ou registre pour Steam), et seulement pendant une partie lancée depuis Nova. Le rapport « Signaler un jeu manquant » ne quitte ton PC que si tu le colles toi-même quelque part.
 
+### Le code est ouvert
+Nova est publié sous licence MIT sur GitHub : https://github.com/Cocogts24/nova-launcher-pc. Tu peux vérifier ce qu'il fait, signaler un bug ou proposer une amélioration.
+
 ### Crédits
 - Icônes de jeu : Lorc, Delapouite et contributeurs, [game-icons.net](https://game-icons.net), licence CC BY 3.0.
 - Petites icônes : [Phosphor Icons](https://phosphoricons.com), licence MIT.
@@ -86,3 +89,5 @@ Steam, Epic Games, Ankama, Google Play Games, Battle.net… Nova finds your game
 - French and English. Ctrl + Alt + Space shows Nova from anywhere.
 
 Windows 10/11 (64-bit). Unsigned installer: if SmartScreen shows a warning, click "More info" then "Run anyway".
+
+**Open source** (section anglaise de la page) : Nova's code is on GitHub under the MIT licence: https://github.com/Cocogts24/nova-launcher-pc. You can check what it does, report a bug or suggest an improvement.

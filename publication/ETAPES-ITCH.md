@@ -59,3 +59,7 @@ Après publication, le lien sera du type https://TON-PSEUDO.itch.io/nova-launche
 
 Sujet posté dans Community > Release Announcements : https://itch.io/t/7699876/nova-launcher-12-a-free-console-style-launcher-for-every-game-on-your-windows-pc
 Le texte est la section 4 de `messages-promo.md`. Les réponses aux commentaires se font sur cette page du forum.
+
+## Code source (11 décembre 2026)
+
+Le code est public sur https://github.com/Cocogts24/nova-launcher-pc (licence MIT). La page itch.io le mentionne dans les sections « Le code est ouvert » et « Open source ».
