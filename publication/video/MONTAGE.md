@@ -2,9 +2,9 @@
 
 ## Fichiers
 
-- Source : `C:\Users\Jean Dupont\Videos\2026-12-11 16-42-20.mp4` (prise OBS de 13 min 26 s, 1280×720, 30 i/s). Les quatre
+- Source : `<Vidéos>\2026-12-11 16-42-20.mp4` (prise OBS de 13 min 26 s, 1280×720, 30 i/s). Les quatre
   autres enregistrements du même jour sont des essais ; aucun n'a été modifié.
-- Résultat : `C:\Users\Jean Dupont\Videos\Nova Launcher - montage\`
+- Résultat : `<Vidéos>\Nova Launcher - montage\`
   - `Nova Launcher - video.mp4` : sans sous-titres incrustés (à envoyer sur YouTube avec le `.srt` à côté) ;
   - `Nova Launcher - video (sous-titres).mp4` : mêmes images, sous-titres incrustés ;
   - `Nova Launcher - video.srt` : sous-titres corrigés à la main, calés sur la vidéo finale (carton d'intro compris).

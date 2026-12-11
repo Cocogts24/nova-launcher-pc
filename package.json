@@ -4,6 +4,7 @@
   "description": "Nova Launcher : tous tes jeux au même endroit, dans une interface façon console",
   "author": "Nova Launcher",
   "license": "MIT",
+  "homepage": "https://cocogts.itch.io/nova-launcher",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
