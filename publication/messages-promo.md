@@ -32,6 +32,8 @@ Chaque message est prêt à coller. Adapte le « je » si une phrase ne te corre
 
 ## 1. Reddit
 
+Reddit n'est pas accessible depuis mon navigateur : ces messages sont à coller par toi. Sur reddit.com/r/<sub>/submit, choisis « Text », colle le titre, passe l'éditeur en « Markdown » (bouton en bas à droite de la zone de texte) et colle le message ; ajoute les captures avec le bouton image, ou laisse la page itch.io les montrer.
+
 ### r/Dofus (français)
 
 **Titre**
@@ -56,6 +58,7 @@ Lien : https://cocogts.itch.io/nova-launcher
 Deux choses à savoir :
 - L'installeur n'est pas signé (une signature coûte plusieurs centaines d'euros par an), donc Windows affiche « Windows a protégé votre ordinateur » au premier lancement. Il faut cliquer sur « Informations complémentaires » puis « Exécuter quand même ».
 - C'est un projet perso, en version 1.2. Si un jeu n'apparaît pas, il y a un bouton « Signaler un jeu manquant » dans les Réglages qui prépare un rapport à coller en commentaire sur la page itch.io.
+- Le code est ouvert, sous licence MIT : https://github.com/Cocogts24/nova-launcher-pc. Vous pouvez vérifier ce qu'il fait.
 
 Je prends tous les retours, surtout de joueurs Ankama : c'est pour vous que je l'ai fait.
 
@@ -92,7 +95,7 @@ Gratuit, sans compte, rien n'est envoyé nulle part. Windows 10 et 11, 84 Mo.
 
 Lien : https://cocogts.itch.io/nova-launcher
 
-Honnêtement : l'installeur n'est pas signé, donc Windows affiche un avertissement au premier lancement (« Informations complémentaires », puis « Exécuter quand même »). Et c'est une version 1.2 : si un jeu manque, un bouton dans les Réglages prépare un rapport à coller sur la page itch.io.
+Honnêtement : l'installeur n'est pas signé, donc Windows affiche un avertissement au premier lancement (« Informations complémentaires », puis « Exécuter quand même »). Et c'est une version 1.2 : si un jeu manque, un bouton dans les Réglages prépare un rapport à coller sur la page itch.io. Le code est ouvert sur GitHub (licence MIT) : https://github.com/Cocogts24/nova-launcher-pc.
 
 Qu'est-ce qui vous manquerait pour l'adopter ?
 
@@ -119,7 +122,7 @@ Free, no account, nothing is sent anywhere. Windows 10/11, 84 MB.
 
 Link: https://cocogts.itch.io/nova-launcher
 
-Honest notes: the installer is not code-signed (a certificate costs a few hundred euros a year), so Windows shows a SmartScreen warning the first time ("More info", then "Run anyway"). It is a 1.2 release: if a game is missing, a button in Settings prepares an anonymous report you can paste on the itch.io page.
+Honest notes: the installer is not code-signed (a certificate costs a few hundred euros a year), so Windows shows a SmartScreen warning the first time ("More info", then "Run anyway"). It is a 1.2 release: if a game is missing, a button in Settings prepares an anonymous report you can paste on the itch.io page. The code is open on GitHub (MIT): https://github.com/Cocogts24/nova-launcher-pc.
 
 What would it take for you to switch from your current setup? I read everything.
 
@@ -145,6 +148,7 @@ Other bits:
 - Packaged with electron-builder, NSIS installer, 84 MB.
 
 Free: https://cocogts.itch.io/nova-launcher
+Code (MIT): https://github.com/Cocogts24/nova-launcher-pc
 
 Two things I would love input on:
 1. Code signing. The installer is unsigned, so SmartScreen warns users. Has anyone found a sustainable way for a free hobby project?
@@ -164,7 +168,7 @@ It also reads Ankama (Dofus, Wakfu), Google Play Games and Microsoft Store games
 
 Free, 84 MB: https://cocogts.itch.io/nova-launcher
 
-Unsigned installer, so SmartScreen will warn you ("More info", "Run anyway"). Version 1.2, feedback very welcome, especially which store or game it misses.
+Unsigned installer, so SmartScreen will warn you ("More info", "Run anyway"); the code is open on GitHub (MIT): https://github.com/Cocogts24/nova-launcher-pc. Version 1.2, feedback very welcome, especially which store or game it misses.
 
 ---
 
