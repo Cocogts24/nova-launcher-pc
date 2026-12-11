@@ -54,3 +54,8 @@ Après publication, le lien sera du type https://TON-PSEUDO.itch.io/nova-launche
 - Fichier en ligne : Nova-Setup-1.2.0.exe, coché Windows. L'ancien 1.1.0 a disparu de la liste au moment de l'envoi (itch.io l'a remplacé), rien à supprimer.
 - Description : sections « Nouveau dans la version 1.2 » (FR et EN), nom du fichier et paragraphe « Vie privée » mis à jour dans l'éditeur (zone de texte `game[description]` + couche Redactor), puis Save. Page publique vérifiée sans connexion.
 - Devlog publié : https://cocogts.itch.io/nova-launcher/devlog/1849896/version-120-ton-temps-de-jeu-et-un-bouton-pour-signaler-un-jeu-manquant (texte dans `devlog-1.2.0.md`, type « Mise à jour ou annonce générale », langues fr + en, commentaires activés).
+
+## Annonce sur le forum itch.io (11 décembre 2026)
+
+Sujet posté dans Community > Release Announcements : https://itch.io/t/7699876/nova-launcher-12-a-free-console-style-launcher-for-every-game-on-your-windows-pc
+Le texte est la section 4 de `messages-promo.md`. Les réponses aux commentaires se font sur cette page du forum.

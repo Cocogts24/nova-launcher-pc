@@ -214,6 +214,8 @@ Vos retours m'intéressent, surtout sur la détection des jeux Ankama.
 
 itch.io > Community > Release Announcements > New topic. Texte en anglais, une ligne en français à la fin. Joins les captures.
 
+**Posté le 11 décembre 2026** : https://itch.io/t/7699876/nova-launcher-12-a-free-console-style-launcher-for-every-game-on-your-windows-pc (balise « Gratuit », trois captures hébergées par itch.io).
+
 **Title**
 Nova Launcher 1.2: a free console-style launcher for every game on your Windows PC
 
