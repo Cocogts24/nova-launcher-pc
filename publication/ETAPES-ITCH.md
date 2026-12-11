@@ -63,3 +63,9 @@ Le texte est la section 4 de `messages-promo.md`. Les réponses aux commentaires
 ## Code source (11 décembre 2026)
 
 Le code est public sur https://github.com/Cocogts24/nova-launcher-pc (licence MIT). La page itch.io le mentionne dans les sections « Le code est ouvert » et « Open source ».
+
+## Article dev.to (11 décembre 2026)
+
+https://dev.to/cocogts24/i-built-a-console-style-game-launcher-for-windows-that-reads-10-stores-without-any-api-31c1
+
+Attention : la traduction automatique de Chrome casse l'éditeur dev.to (il refuse d'enregistrer). Mettre dev.to en « Ne jamais traduire ce site » avant d'écrire.

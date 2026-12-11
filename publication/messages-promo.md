@@ -388,6 +388,8 @@ Built with Electron, 92 automated tests on the store readers. Free, 84 MB. The i
 
 ## 9. Article dev.to (anglais)
 
+**Publié le 11 décembre 2026** : https://dev.to/cocogts24/i-built-a-console-style-game-launcher-for-windows-that-reads-10-stores-without-any-api-31c1 (couverture : accueil ; capture de la fiche de jeu au milieu ; divulgation IA : « Some AI (AI-assisted) » ; lien GitHub ajouté en fin d'article).
+
 Tags : electron, javascript, showdev, gamedev. Image de couverture : `publication/captures/01-accueil.png`. Ajoute `03-fiche-du-jeu.png` au milieu de l'article.
 
 **Title**
