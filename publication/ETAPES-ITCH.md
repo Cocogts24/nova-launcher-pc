@@ -48,3 +48,9 @@ Après publication, le lien sera du type https://TON-PSEUDO.itch.io/nova-launche
 - Installeur construit : `dist/Nova-Setup-1.2.0.exe` (temps de jeu, bouton « Signaler un jeu manquant », écriture atomique des données). Copie sur le Bureau pour l'envoi.
 - Textes : section « Nouveau dans la version 1.2 » (FR et EN) et paragraphe « Vie privée » dans `page-itch.md` ; devlog dans `devlog-1.2.0.md`.
 - Même marche à suivre que la 1.1 : « Upload files » avec le nouveau fichier, cocher Windows, supprimer l'ancien (case de confirmation), mettre la description à jour, Save, vérifier la page publique sans être connecté, puis publier le devlog.
+
+## Publié 1.2.0 (11 décembre 2026)
+
+- Fichier en ligne : Nova-Setup-1.2.0.exe, coché Windows. L'ancien 1.1.0 a disparu de la liste au moment de l'envoi (itch.io l'a remplacé), rien à supprimer.
+- Description : sections « Nouveau dans la version 1.2 » (FR et EN), nom du fichier et paragraphe « Vie privée » mis à jour dans l'éditeur (zone de texte `game[description]` + couche Redactor), puis Save. Page publique vérifiée sans connexion.
+- Devlog publié : https://cocogts.itch.io/nova-launcher/devlog/1849896/version-120-ton-temps-de-jeu-et-un-bouton-pour-signaler-un-jeu-manquant (texte dans `devlog-1.2.0.md`, type « Mise à jour ou annonce générale », langues fr + en, commentaires activés).
