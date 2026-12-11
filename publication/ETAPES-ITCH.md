@@ -42,3 +42,9 @@ Après publication, le lien sera du type https://TON-PSEUDO.itch.io/nova-launche
 - Publié : https://cocogts.itch.io/nova-launcher/devlog/1849408/version-110-nova-trouve-tes-jeux-mme-sans-raccourci
 - Texte dans `devlog-1.1.0.md`. Type « Mise à jour ou annonce générale », langues French + English, commentaires activés.
 - Pour un prochain devlog : page du projet › « New devlog » (https://itch.io/dashboard/game/5570459/new-devlog), titre, type de publication, texte, langues, cocher « Publié », Enregistrer.
+
+## Mise à jour 1.2.0 (11 décembre 2026)
+
+- Installeur construit : `dist/Nova-Setup-1.2.0.exe` (temps de jeu, bouton « Signaler un jeu manquant », écriture atomique des données). Copie sur le Bureau pour l'envoi.
+- Textes : section « Nouveau dans la version 1.2 » (FR et EN) et paragraphe « Vie privée » dans `page-itch.md` ; devlog dans `devlog-1.2.0.md`.
+- Même marche à suivre que la 1.1 : « Upload files » avec le nouveau fichier, cocher Windows, supprimer l'ancien (case de confirmation), mettre la description à jour, Save, vérifier la page publique sans être connecté, puis publier le devlog.
