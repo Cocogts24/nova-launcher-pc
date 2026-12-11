@@ -1,0 +1,41 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../src/fonts.css"></head>
+<body style="margin:0;background:#0b0d16"><canvas id="c" width="1920" height="1080"></canvas>
+<script>
+// Cartons 1920x1080 pour les vidéos : intro et fin, dans le style de la couverture itch.io
+const W = 1920, H = 1080;
+function fond(x) {
+  const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#1d2140'); g.addColorStop(1, '#090a12');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(255,255,255,${.15 + rnd() * .5})`; x.beginPath(); x.arc(rnd() * W, rnd() * H, rnd() * 2.4 + .5, 0, 7); x.fill(); }
+}
+async function draw() {
+  await Promise.all([document.fonts.load('700 200px Teko'), document.fonts.load('500 44px "Chakra Petch"'), document.fonts.load('700 32px "Chakra Petch"')]);
+  const c = document.getElementById('c'), x = c.getContext('2d');
+  const img = new Image(); img.src = '../build/icon.png'; await img.decode();
+  const out = {};
+  // --- intro
+  fond(x);
+  let h = x.createRadialGradient(960, 420, 20, 960, 420, 560); h.addColorStop(0, 'rgba(255,196,0,.35)'); h.addColorStop(1, 'rgba(255,196,0,0)');
+  x.fillStyle = h; x.fillRect(0, 0, W, H);
+  x.save(); x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 60; x.shadowOffsetY = 24; x.drawImage(img, 760, 200, 400, 400); x.restore();
+  x.textAlign = 'center'; x.fillStyle = '#f4f1ea'; x.font = '700 200px Teko'; x.fillText('NOVA LAUNCHER', 960, 820);
+  x.fillStyle = '#ffc400'; x.font = '500 44px "Chakra Petch"'; x.fillText('TOUS TES JEUX. UN SEUL ENDROIT.', 960, 890);
+  x.fillStyle = 'rgba(255,255,255,.55)'; x.font = '700 30px "Chakra Petch"'; x.fillText('WINDOWS 10 / 11  ·  GRATUIT  ·  FRANÇAIS & ENGLISH', 960, 975);
+  out.intro = c.toDataURL('image/png');
+  // --- fin
+  fond(x);
+  h = x.createRadialGradient(960, 300, 20, 960, 300, 520); h.addColorStop(0, 'rgba(255,196,0,.28)'); h.addColorStop(1, 'rgba(255,196,0,0)');
+  x.fillStyle = h; x.fillRect(0, 0, W, H);
+  x.save(); x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 50; x.shadowOffsetY = 20; x.drawImage(img, 830, 110, 260, 260); x.restore();
+  x.textAlign = 'center'; x.fillStyle = '#f4f1ea'; x.font = '700 150px Teko'; x.fillText('TÉLÉCHARGE NOVA', 960, 520);
+  x.fillStyle = '#ffc400'; x.font = '700 64px "Chakra Petch"'; x.fillText('cocogts.itch.io/nova-launcher', 960, 620);
+  x.fillStyle = 'rgba(255,255,255,.8)'; x.font = '500 40px "Chakra Petch"'; x.fillText('Gratuit  ·  Sans compte  ·  Rien n\'est envoyé', 960, 720);
+  x.fillStyle = 'rgba(255,255,255,.55)'; x.font = '500 34px "Chakra Petch"';
+  x.fillText('Un jeu qui manque ? Dis-le dans les commentaires de la page itch.io.', 960, 860);
+  x.fillText('Le bouton « Signaler un jeu manquant » des Réglages prépare le rapport pour toi.', 960, 915);
+  out.outro = c.toDataURL('image/png');
+  window.CARDS = out;
+}
+draw();
+</script></body></html>
