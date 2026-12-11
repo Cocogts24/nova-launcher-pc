@@ -69,3 +69,7 @@ Le code est public sur https://github.com/Cocogts24/nova-launcher-pc (licence MI
 https://dev.to/cocogts24/i-built-a-console-style-game-launcher-for-windows-that-reads-10-stores-without-any-api-31c1
 
 Attention : la traduction automatique de Chrome casse l'éditeur dev.to (il refuse d'enregistrer). Mettre dev.to en « Ne jamais traduire ce site » avant d'écrire.
+
+## Fiche AlternativeTo (11 décembre 2026)
+
+Soumise sous le nom « Nova Launcher for PC », en attente de relecture par AlternativeTo (file normale, délai inconnu). Suivi : https://alternativeto.net/my-submissions/ . Tags : game-launcher, game-library-management, gaming-utility, steam. Licence MIT, code source renseigné.

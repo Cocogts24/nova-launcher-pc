@@ -274,6 +274,8 @@ Version française : Nova range tous les jeux de ton PC dans une seule interface
 
 ## 5. AlternativeTo (fiche gratuite)
 
+**Soumis le 11 décembre 2026** sous le nom « Nova Launcher for PC » (compte AlternativeTo « Cocogts24 », auteur « Cocogts » créé), avec 6 alternatives (Playnite, LaunchBox, Heroic Games Launcher, Steam, Epic Games Store, GOG Galaxy), l'icône et 3 captures. En file d'attente normale, suivi sur https://alternativeto.net/my-submissions/ . L'examen prioritaire payant (25 $) n'a pas été pris.
+
 alternativeto.net > « Add an application » (il faut un compte). Un modérateur relit la fiche avant publication, donc reste factuel.
 
 Attention : « Nova Launcher » existe déjà sur AlternativeTo, c'est le launcher Android. Propose le nom ci-dessous pour éviter la confusion.
