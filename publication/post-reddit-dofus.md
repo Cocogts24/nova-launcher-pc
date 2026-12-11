@@ -1,10 +1,50 @@
 # À coller sur https://www.reddit.com/r/Dofus/submit (type « Text », éditeur en mode Markdown)
 
-## Titre
+r/Dofus est un subreddit anglophone : poste la version anglaise. La version française sert pour les forums français.
+
+## Title (English)
+
+I built a free launcher that finds Dofus and Wakfu by itself (and every other game on your PC)
+
+## Post (English)
+
+Hi everyone,
+
+I play Dofus and Wakfu, and I was tired of having my games scattered between the Ankama Launcher, Steam, Epic, Battle.net... So I built Nova: a free Windows launcher that gathers every game on the PC into one console-style interface.
+
+What it does for us Ankama players:
+- It detects Dofus, Wakfu and the other games installed by the Ankama Launcher, even without a Desktop shortcut. Almost no launcher does that.
+- The Play button goes through the Ankama Launcher: the update runs, then the game starts. No need to open the client by hand.
+- Games only in the list: clients and stores are set aside.
+- It counts your playtime, game by game, locally, without sending anything.
+- A cult film quote at every launch, a wheel when you can't decide what to play, and it snows inside in December.
+
+Free, no account, nothing collected. Windows 10 and 11.
+
+Link: https://cocogts.itch.io/nova-launcher
+
+A few honest notes:
+- The installer is not code-signed (a certificate costs a few hundred euros a year), so Windows shows "Windows protected your PC" on first run. Click "More info", then "Run anyway".
+- It is a personal project, version 1.2. If a game does not show up, there is a "Report a missing game" button in Settings that prepares a report you can paste in the comments of the itch.io page.
+- The code is open, MIT licence: https://github.com/Cocogts24/nova-launcher-pc. You can check what it does.
+
+I'll take every bit of feedback, especially from Ankama players: I built it for you.
+
+## Captures à joindre (optionnel)
+
+- publication/captures/01-accueil.png
+- publication/captures/04-roue-du-hasard.png
+- publication/captures/02-accueil-noel.png
+
+---
+
+## Version française (forums francophones)
+
+### Titre
 
 J'ai fait un launcher gratuit qui retrouve Dofus et Wakfu tout seul (et tous tes autres jeux PC)
 
-## Message
+### Message
 
 Salut à tous,
 
@@ -27,9 +67,3 @@ Deux choses à savoir :
 - Le code est ouvert, sous licence MIT : https://github.com/Cocogts24/nova-launcher-pc. Vous pouvez vérifier ce qu'il fait.
 
 Je prends tous les retours, surtout de joueurs Ankama : c'est pour vous que je l'ai fait.
-
-## Captures à joindre (optionnel)
-
-- publication/captures/01-accueil.png
-- publication/captures/04-roue-du-hasard.png
-- publication/captures/02-accueil-noel.png
