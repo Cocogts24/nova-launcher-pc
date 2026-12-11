@@ -468,8 +468,7 @@ Fait le 11 décembre 2026. Le titre reste « Nova Launcher », le slogan (champ 
 
 > Launcher de jeux PC gratuit : tous tes jeux (Steam, Epic, Ankama…) en une interface console. Free PC game launcher.
 
-**Tags à ajouter si tu veux** (en plus de launcher, games, windows, electron, utility, free)
-game-launcher, steam, epic-games, library, pc
+**Tags en ligne** (10, le maximum autorisé par itch.io) : electron, epic-games, game-launcher, indie, launcher, library, pc, steam, utility, windows
 
 ---
 

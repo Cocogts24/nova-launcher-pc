@@ -10,7 +10,7 @@ Launcher de jeux PC gratuit : tous tes jeux (Steam, Epic, Ankama…) en une inte
 - Kind of project : **Tool** (ou « Other »)
 - Platforms : **Windows**
 - Pricing : **Free** (ou « No payments »)
-- Tags suggérés : launcher, games, windows, electron, utility, free
+- Tags en ligne (10, le maximum) : electron, epic-games, game-launcher, indie, launcher, library, pc, steam, utility, windows
 
 ## Description (à coller dans l'éditeur de page)
 
