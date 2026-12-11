@@ -442,6 +442,8 @@ https://cocogts.itch.io/nova-launcher
 
 ## 11. GitHub (si tu mets le code en ligne)
 
+**Fait le 11 décembre 2026** : https://github.com/Cocogts24/nova-launcher-pc (public, licence MIT, README bilingue). Les commits portent l'adresse anonyme GitHub.
+
 Publier le code est ta décision. Si tu le fais, c'est le meilleur argument contre l'avertissement Windows : on peut vérifier ce que Nova fait. Choisis une licence (MIT est la plus courante pour ce genre de projet) et garde les crédits des icônes (game-icons.net CC BY 3.0, Phosphor MIT) dans le README.
 
 **Nom du dépôt**
