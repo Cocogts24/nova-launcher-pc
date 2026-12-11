@@ -464,15 +464,11 @@ Download: https://cocogts.itch.io/nova-launcher
 
 ## 12. Page itch.io : titre et slogan pour être trouvé sur Google
 
-À changer dans l'éditeur de la page (je peux le faire si tu le demandes). Le titre reste « Nova Launcher », le slogan précise « PC » et « jeux ».
+Fait le 11 décembre 2026. Le titre reste « Nova Launcher », le slogan (champ « Short description or tagline », 120 caractères max) est maintenant :
 
-**Short description / tagline (FR)**
-Launcher de jeux PC gratuit : tous tes jeux (Steam, Epic, Riot, Battle.net, Ankama…) dans une seule interface façon console.
+> Launcher de jeux PC gratuit : tous tes jeux (Steam, Epic, Ankama…) en une interface console. Free PC game launcher.
 
-**Short description / tagline (EN)**
-Free PC game launcher: every game (Steam, Epic, Riot, Battle.net, Ankama…) in one console-style interface.
-
-**Tags à ajouter** (en plus de launcher, games, windows, electron, utility, free)
+**Tags à ajouter si tu veux** (en plus de launcher, games, windows, electron, utility, free)
 game-launcher, steam, epic-games, library, pc
 
 ---

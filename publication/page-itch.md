@@ -3,8 +3,8 @@
 ## Titre
 Nova Launcher
 
-## Sous-titre (tagline, 1 ligne)
-Tous tes jeux. Un seul endroit.
+## Sous-titre (tagline, 120 caractères max)
+Launcher de jeux PC gratuit : tous tes jeux (Steam, Epic, Ankama…) en une interface console. Free PC game launcher.
 
 ## Classification
 - Kind of project : **Tool** (ou « Other »)
